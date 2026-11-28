@@ -394,7 +394,7 @@ export default function PlayerProfile({ playerId, isOwnProfile, onBack, onPlayer
                                 </span>
                               )}
                             </div>
-                            <span className="text-xs font-medium text-text-primary">{a.value} {a.unit}</span>
+                            <span className="text-xs font-medium text-text-primary">{a.unit === 'Goals Allowed / Game' ? a.value.toFixed(2) : a.value} {a.unit}</span>
                           </div>
                         ))}
                       </div>

@@ -183,7 +183,7 @@ export default function HomeTab({ onPlayerClick, initialMonth, onMonthViewed }: 
   const [sharingReport, setSharingReport] = useState(false);
   const [lightboxImage, setLightboxImage] = useState<string | null>(null);
   const [showDefenderInfo, setShowDefenderInfo] = useState(false);
-  const [leaderboardModal, setLeaderboardModal] = useState<{ title: string; emoji: string; unit: string; entries: LeaderboardEntry[]; showFormula?: boolean } | null>(null);
+  const [leaderboardModal, setLeaderboardModal] = useState<{ title: string; emoji: string; unit: string; entries: LeaderboardEntry[]; showFormula?: boolean; rateFormula?: boolean } | null>(null);
 
   useEffect(() => {
     const load = async () => {
@@ -246,7 +246,9 @@ export default function HomeTab({ onPlayerClick, initialMonth, onMonthViewed }: 
         item(data.awards.topScorer, 'TOP SCORER', a => `${a.value} goal${a.value === 1 ? '' : 's'}`),
         item(data.awards.topAssister, 'TOP ASSISTER', a => `${a.value} assist${a.value === 1 ? '' : 's'}`),
         item(data.awards.topGoalContributor, 'TOP GOAL CONTRIBUTOR', a => `${a.value} G+A`),
-        item(data.awards.topDefender, 'TOP DEFENDER', a => `${a.goalsAllowed ?? 0} GA · ${a.games ?? 0} GP`),
+        item(data.awards.topDefender, 'TOP DEFENDER', a => data.defenderRule === 'rate'
+          ? `${a.value.toFixed(2)} GA/game · ${a.games ?? 0} GP`
+          : `${a.goalsAllowed ?? 0} GA · ${a.games ?? 0} GP`),
         item(data.awards.sportsmanOfTheMonth, 'SPORTSMAN OF THE MONTH', a => `${a.value} SP`),
         // Departures with their denominator: a count alone would rank someone
         // who turned up twice above an ever-present regular.
@@ -503,7 +505,9 @@ export default function HomeTab({ onPlayerClick, initialMonth, onMonthViewed }: 
               title="Top Defender"
               titlePlural="Top Defenders"
               emoji="🛡️"
-              statLabel={`${data.awards.topDefender?.[0]?.games ?? 0} Games Played · ${data.awards.topDefender?.[0]?.goalsAllowed ?? 0} Goals Allowed`}
+              statLabel={data.defenderRule === 'rate'
+                ? `${(data.awards.topDefender?.[0]?.value ?? 0).toFixed(2)} Goals Allowed / Game · ${data.awards.topDefender?.[0]?.games ?? 0} Games Played`
+                : `${data.awards.topDefender?.[0]?.games ?? 0} Games Played · ${data.awards.topDefender?.[0]?.goalsAllowed ?? 0} Goals Allowed`}
               awards={data.awards.topDefender}
               onPlayerClick={onPlayerClick}
               onImageClick={setLightboxImage}
@@ -515,7 +519,9 @@ export default function HomeTab({ onPlayerClick, initialMonth, onMonthViewed }: 
                   i
                 </button>
               }
-              onShowLeaderboard={() => setLeaderboardModal({ title: 'Defensive Rating', emoji: '🛡️', unit: 'DR', entries: data.leaderboards.defensiveRating, showFormula: true })}
+              onShowLeaderboard={() => setLeaderboardModal(data.defenderRule === 'rate'
+                ? { title: 'Goals Allowed per Game', emoji: '🛡️', unit: 'GA/G', entries: data.leaderboards.defensiveRating, showFormula: true, rateFormula: true }
+                : { title: 'Defensive Rating', emoji: '🛡️', unit: 'DR', entries: data.leaderboards.defensiveRating, showFormula: true })}
             />
             <div className="mb-6">
               <h3 className="text-lg font-bold text-text-primary mb-2"><span className="mr-1.5">🤜🤛</span>{data.awards.topDuo && data.awards.topDuo.length > 1 ? 'Top Duos' : 'Top Duo'}</h3>
@@ -580,6 +586,7 @@ export default function HomeTab({ onPlayerClick, initialMonth, onMonthViewed }: 
           const d = data.awards.topDefender![0];
           const gp = d.games ?? 0;
           const ga = d.goalsAllowed ?? 0;
+          const rate = data.defenderRule === 'rate';
           const rating = (gp * 3) - ga;
           return (
             <div className="fixed inset-0 z-[1000] flex items-end sm:items-center justify-center" onClick={() => setShowDefenderInfo(false)}>
@@ -591,19 +598,23 @@ export default function HomeTab({ onPlayerClick, initialMonth, onMonthViewed }: 
                 <div className="w-10 h-1 bg-border rounded-full mx-auto mb-4 sm:hidden" />
                 <h3 className="text-lg font-bold text-text-primary mb-3">🛡️ Top Defender Formula</h3>
                 <p className="text-sm text-text-secondary mb-4">
-                  The defensive rating rewards players whose teams concede the fewest goals over the most games.
+                  {rate
+                    ? `Fewest goals conceded per game while on the pitch. You need at least half the month's games (${Math.max(2, Math.ceil(data.gamesPlayed / 2))} of ${data.gamesPlayed}); ties go to whoever played more.`
+                    : 'The defensive rating rewards players whose teams concede the fewest goals over the most games.'}
                 </p>
                 <div className="bg-surface rounded-xl border border-border p-4 text-center">
                   <p className="text-xs text-text-tertiary font-semibold tracking-wider uppercase mb-2">Formula</p>
                   <p className="text-lg font-bold text-text-primary mb-3">
-                    (Games Played x 3) - Goals Allowed
+                    {rate ? 'Goals Allowed ÷ Games Played' : '(Games Played x 3) - Goals Allowed'}
                   </p>
                   <div className="h-px bg-border mb-3" />
                   <p className="text-xs text-text-tertiary font-semibold tracking-wider uppercase mb-2">
                     {d.player.name}'s Rating
                   </p>
                   <p className="text-lg font-bold text-gold">
-                    ({gp} x 3) - {ga} = <span className="text-2xl">{rating}</span>
+                    {rate
+                      ? <>{ga} ÷ {gp} = <span className="text-2xl">{d.value.toFixed(2)}</span></>
+                      : <>({gp} x 3) - {ga} = <span className="text-2xl">{rating}</span></>}
                   </p>
                 </div>
                 <button
@@ -618,13 +629,15 @@ export default function HomeTab({ onPlayerClick, initialMonth, onMonthViewed }: 
         })()}
 
         {leaderboardModal && (() => {
-          const { title, emoji, unit, entries, showFormula } = leaderboardModal;
+          const { title, emoji, unit, entries, showFormula, rateFormula } = leaderboardModal;
           const getInitial = (name: string) => name.charAt(0).toUpperCase();
           // Assign ranks (ties get same rank)
           let rank = 0;
-          let lastVal = -1;
+          let lastVal = '';
           const ranked = entries.map(e => {
-            if (e.value !== lastVal) { rank++; lastVal = e.value; }
+            // Rate ties are broken by games played, so equal values can still rank apart.
+            const key = rateFormula ? `${e.value}|${e.games}` : String(e.value);
+            if (key !== lastVal) { rank++; lastVal = key; }
             return { ...e, rank };
           });
           return (
@@ -661,7 +674,9 @@ export default function HomeTab({ onPlayerClick, initialMonth, onMonthViewed }: 
                       <span className={`text-sm font-bold flex-shrink-0 ${entry.rank === 1 ? 'text-gold' : 'text-text-secondary'}`}>
                         {showFormula && entry.games != null && entry.goalsAllowed != null ? (
                           <span className="text-xs">
-                            <span className="text-text-tertiary font-normal">({entry.games}×3)-{entry.goalsAllowed}</span> = {entry.value}
+                            {rateFormula
+                              ? <><span className="text-text-tertiary font-normal">{entry.goalsAllowed}÷{entry.games}</span> = {entry.value.toFixed(2)}</>
+                              : <><span className="text-text-tertiary font-normal">({entry.games}×3)-{entry.goalsAllowed}</span> = {entry.value}</>}
                           </span>
                         ) : (
                           <>{entry.value} <span className="text-[10px] text-text-tertiary font-normal">{unit}</span></>
