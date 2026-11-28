@@ -1,35 +1,73 @@
 /**
- * Top Defender. Up to Nov 2026 it ranked `3 × games − goals allowed`, which
- * rewards turning up (the club concedes ~2.86 per player-game, so nearly every
- * game adds points). From Dec 2026 it ranks goals allowed PER GAME, lowest
- * wins, among players with at least half the period's games (min 2); ties go
- * to more games played, then co-winners. Past months keep the old rule so
- * nobody's trophy moves. See DEFENDER_RATE_PRD.md.
+ * Top Defender and Two-Way Player. Up to Nov 2026 Top Defender ranked
+ * `3 × games − goals allowed` for the month, which mostly rewarded turning up.
+ * From Dec 2026 both awards rank a ROLLING THREE-MONTH window (the month shown
+ * plus the two before it), per 60 minutes on the pitch:
+ *   Top Defender     — goals allowed per 60, lowest wins
+ *   Two-Way Player   — (goals for − goals against) per 60, highest wins, only if positive
+ * Eligible: at least half the window's games (min 2). Ties go to more minutes,
+ * then co-winners. A month is far too noisy on its own (GA per game has
+ * reliability ~0.05 over 3–4 games). Seasons from 2027 use the same rates
+ * over the season. See DEFENDER_RATE_PRD.md.
  */
 
-export interface DefenderStat { games: number; goalsAllowed: number }
+import { pitchLine, type PitchGame } from './onPitch';
+
+export interface WindowStat { games: number; minutes: number; ga: number; gf: number }
 
 export const usesDefenderRate = (year: number, month: number) => year > 2026 || (year === 2026 && month >= 12);
 // A season switches whole: 2026 has eleven months under the old rule.
 export const usesDefenderRateForYear = (year: number) => year > 2026;
 
+export const WINDOW_MONTHS = 3;
+/** [from, to) of the rolling window ending with `month` (1-based), in server-local time like the month routes. */
+export const defenderWindow = (year: number, month: number) => ({
+  from: new Date(year, month - WINDOW_MONTHS, 1),
+  to: new Date(year, month, 1),
+});
+
 export const defenderFloor = (periodGames: number) => Math.max(2, Math.ceil(periodGames / 2));
 
-export const gaPerGame = (s: DefenderStat) => Math.round((s.goalsAllowed / s.games) * 100) / 100;
+export const legacyDefensiveRating = (s: { games: number; goalsAllowed: number }) => (s.games * 3) - s.goalsAllowed;
 
-export const legacyDefensiveRating = (s: DefenderStat) => (s.games * 3) - s.goalsAllowed;
+const round2 = (x: number) => Math.round(x * 100) / 100;
+export const gaPer60 = (s: WindowStat) => round2((s.ga * 60) / s.minutes);
+export const plusMinusPer60 = (s: WindowStat) => round2(((s.gf - s.ga) * 60) / s.minutes);
 
-// Cross-multiplied so 2/2 and 3/3 compare equal without float noise.
-const compare = (a: DefenderStat, b: DefenderStat) =>
-  (a.goalsAllowed * b.games - b.goalsAllowed * a.games) || (b.games - a.games);
-
-export function rankDefenders<T extends DefenderStat>(entries: [string, T][], periodGames: number): [string, T][] {
-  const floor = defenderFloor(periodGames);
-  return entries.filter(([, s]) => s.games >= floor).sort((a, b) => compare(a[1], b[1]));
+export function windowStats<G extends PitchGame>(games: G[], eligible: (playerId: string) => boolean): Map<string, WindowStat> {
+  const out = new Map<string, WindowStat>();
+  for (const g of games) {
+    for (const pid of Object.keys(g.teamAssignments)) {
+      if (!eligible(pid)) continue;
+      const line = pitchLine(g, pid);
+      if (!line || line.minutes <= 0) continue;
+      const s = out.get(pid) ?? { games: 0, minutes: 0, ga: 0, gf: 0 };
+      s.games++; s.minutes += line.minutes; s.ga += line.ga; s.gf += line.gf;
+      out.set(pid, s);
+    }
+  }
+  return out;
 }
 
-export function topDefenderIds<T extends DefenderStat>(entries: [string, T][], periodGames: number): string[] {
-  const ranked = rankDefenders(entries, periodGames);
-  if (ranked.length === 0) return [];
-  return ranked.filter(([, s]) => compare(s, ranked[0][1]) === 0).map(([id]) => id);
-}
+// Cross-multiplied so equal rates compare equal without float noise.
+const defenderOrder = (a: WindowStat, b: WindowStat) =>
+  (a.ga * b.minutes - b.ga * a.minutes) || (b.minutes - a.minutes);
+const twoWayOrder = (a: WindowStat, b: WindowStat) =>
+  ((b.gf - b.ga) * a.minutes - (a.gf - a.ga) * b.minutes) || (b.minutes - a.minutes);
+
+const rank = (order: (a: WindowStat, b: WindowStat) => number) =>
+  (entries: [string, WindowStat][], periodGames: number): [string, WindowStat][] => {
+    const floor = defenderFloor(periodGames);
+    return entries.filter(([, s]) => s.games >= floor).sort((a, b) => order(a[1], b[1]));
+  };
+const top = (order: (a: WindowStat, b: WindowStat) => number, ok: (s: WindowStat) => boolean = () => true) =>
+  (entries: [string, WindowStat][], periodGames: number): string[] => {
+    const ranked = rank(order)(entries, periodGames);
+    if (ranked.length === 0 || !ok(ranked[0][1])) return [];
+    return ranked.filter(([, s]) => order(s, ranked[0][1]) === 0).map(([id]) => id);
+  };
+
+export const rankDefenders = rank(defenderOrder);
+export const topDefenderIds = top(defenderOrder);
+export const rankTwoWay = rank(twoWayOrder);
+export const topTwoWayIds = top(twoWayOrder, s => s.gf - s.ga > 0);

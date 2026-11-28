@@ -143,6 +143,8 @@ export interface MonthlyAward {
   goals?: number;
   assists?: number;
   goalsAllowed?: number;
+  goalsFor?: number;
+  minutes?: number;
 }
 
 export interface MonthlyStatsResponse {
@@ -155,14 +157,17 @@ export interface MonthlyStatsResponse {
   balanceGames: BalanceGame[];
   // Null in a month with no scored game — the tile is conditional, not empty.
   gameOfTheMonth: StandoutGame | null;
-  // 'rate' from Dec 2026: topDefender value is goals allowed per game, lower wins. Older backends omit it.
-  defenderRule?: 'rate' | 'rating';
+  // 'rolling60' from Dec 2026: Top Defender and Two-Way Player cover the shown
+  // month plus the two before it, per 60 minutes on the pitch. Older backends omit it.
+  defenderRule?: 'rolling60' | 'rating';
+  defenderWindow?: { from: { year: number; month: number }; games: number } | null;
   awards: {
     playerOfTheMonth: MonthlyAward[] | null;
     topGoalContributor: MonthlyAward[] | null;
     topScorer: MonthlyAward[] | null;
     topAssister: MonthlyAward[] | null;
     topDefender: MonthlyAward[] | null;
+    twoWayPlayer?: MonthlyAward[] | null;
     sportsmanOfTheMonth: MonthlyAward[] | null;
     dirtiestPlayerOfTheMonth: MonthlyAward[] | null;
     lackOfStamina: MonthlyAward[] | null;
@@ -177,6 +182,7 @@ export interface MonthlyStatsResponse {
     goals: LeaderboardEntry[];
     assists: LeaderboardEntry[];
     defensiveRating: LeaderboardEntry[];
+    twoWay?: LeaderboardEntry[];
     sportsmanship: LeaderboardEntry[];
     fouls: LeaderboardEntry[];
     ownGoals: LeaderboardEntry[];
@@ -188,6 +194,8 @@ export interface LeaderboardEntry {
   value: number;
   games?: number;
   goalsAllowed?: number;
+  goalsFor?: number;
+  minutes?: number;
 }
 
 export async function fetchMonthlyStats(month: number, year: number): Promise<MonthlyStatsResponse> {
@@ -327,6 +335,7 @@ export interface YearlyStatsResponse {
     playmaker: MonthlyAward[] | null;
     ironMan: MonthlyAward[] | null;
     topDefender: MonthlyAward[] | null;
+    twoWayPlayer?: MonthlyAward[] | null;
     sportsman: MonthlyAward[] | null;
     dirtiestPlayer: MonthlyAward[] | null;
     lackOfStamina: MonthlyAward[] | null;
@@ -335,7 +344,7 @@ export interface YearlyStatsResponse {
   };
   bestDuo: { players: [PlayerStatsPlayer, PlayerStatsPlayer]; value: number }[] | null;
   bestTrio: { players: PlayerStatsPlayer[]; value: number; games?: number; wins?: number }[] | null;
-  defenderRule?: 'rate' | 'rating';
+  defenderRule?: 'rolling60' | 'rating';
   leaderboards: {
     points: YearlyLeaderEntry[];
     goals: YearlyLeaderEntry[];
@@ -347,6 +356,7 @@ export interface YearlyStatsResponse {
     sportsmanship: YearlyLeaderEntry[];
     fouls: YearlyLeaderEntry[];
     defensiveRating: YearlyLeaderEntry[];
+    twoWay?: YearlyLeaderEntry[];
   };
 }
 
