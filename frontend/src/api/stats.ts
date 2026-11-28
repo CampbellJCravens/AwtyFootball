@@ -155,6 +155,8 @@ export interface MonthlyStatsResponse {
   balanceGames: BalanceGame[];
   // Null in a month with no scored game — the tile is conditional, not empty.
   gameOfTheMonth: StandoutGame | null;
+  // 'rate' from Dec 2026: topDefender value is goals allowed per game, lower wins. Older backends omit it.
+  defenderRule?: 'rate' | 'rating';
   awards: {
     playerOfTheMonth: MonthlyAward[] | null;
     topGoalContributor: MonthlyAward[] | null;
@@ -333,6 +335,7 @@ export interface YearlyStatsResponse {
   };
   bestDuo: { players: [PlayerStatsPlayer, PlayerStatsPlayer]; value: number }[] | null;
   bestTrio: { players: PlayerStatsPlayer[]; value: number; games?: number; wins?: number }[] | null;
+  defenderRule?: 'rate' | 'rating';
   leaderboards: {
     points: YearlyLeaderEntry[];
     goals: YearlyLeaderEntry[];

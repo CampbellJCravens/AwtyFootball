@@ -14,6 +14,7 @@ import { computePercentiles, DEFAULT_MIN_GAMES } from '../services/percentiles';
 import { computeDepartures, staminaAward } from '../services/departures';
 import { computeArrivals, latenessAward } from '../services/arrivals';
 import { rosterOn } from '../services/rosterSize';
+import { usesDefenderRate, usesDefenderRateForYear, rankDefenders, topDefenderIds, gaPerGame, legacyDefensiveRating } from '../services/defender';
 import { publicPlayer, avatarUrl, loadPlayersForDisplay } from '../services/avatar';
 
 const router = Router();
@@ -559,7 +560,25 @@ router.get('/monthly', async (req: AuthenticatedRequest, res: Response) => {
     const topGoalContributor = getTop(s => s.goalInvolvements, undefined, 1);
     const topScorer = getTop(s => s.goals, undefined, 1);
     const topAssister = getTop(s => s.assists, undefined, 1);
-    const topDefender = getTop(s => (s.games * 3) - s.goalsAllowed, undefined, undefined, s => s.games > 1);
+    const defenderRate = usesDefenderRate(year, month);
+    const defenderEntry = (pid: string) => {
+      const s = stats.get(pid)!;
+      return { player: playerMap.get(pid)!, value: gaPerGame(s), games: s.games, wins: s.wins, ties: s.ties, goals: s.goals, assists: s.assists, goalsAllowed: s.goalsAllowed };
+    };
+    const topDefender = defenderRate
+      ? (ids => ids.length ? ids.map(defenderEntry) : null)(topDefenderIds(Array.from(stats.entries()), monthGames.length))
+      : getTop(legacyDefensiveRating, undefined, undefined, s => s.games > 1);
+    // Same ~5-entry shape as getLeaderboard: a tie group that starts inside the top 5 is kept whole.
+    const defenderLeaderboard = () => {
+      const ranked = rankDefenders(Array.from(stats.entries()), monthGames.length);
+      const out: { player: ReturnType<typeof defenderEntry>['player']; value: number; games: number; goalsAllowed: number }[] = [];
+      for (const [pid, s] of ranked) {
+        const prev = out[out.length - 1];
+        if (out.length >= 5 && !(prev.value === gaPerGame(s) && prev.games === s.games)) break;
+        out.push({ player: playerMap.get(pid)!, value: gaPerGame(s), games: s.games, goalsAllowed: s.goalsAllowed });
+      }
+      return out;
+    };
 
     // Sportsman of the Month: only awarded from May 2026 onwards (no historical data)
     const sportsmanOfTheMonth = hasSportsmanshipData(year, month)
@@ -726,6 +745,7 @@ router.get('/monthly', async (req: AuthenticatedRequest, res: Response) => {
           goldenDecided: pick.balance.goldenDecided,
         } : null;
       })(),
+      defenderRule: defenderRate ? 'rate' : 'rating',
       awards: {
         playerOfTheMonth,
         topGoalContributor,
@@ -744,7 +764,9 @@ router.get('/monthly', async (req: AuthenticatedRequest, res: Response) => {
         goalInvolvements: getLeaderboard(s => s.goalInvolvements),
         goals: getLeaderboard(s => s.goals),
         assists: getLeaderboard(s => s.assists),
-        defensiveRating: getLeaderboard(s => (s.games * 3) - s.goalsAllowed, { includeAll: true, extraFields: s => ({ games: s.games, goalsAllowed: s.goalsAllowed }), filter: s => s.games > 1 }),
+        defensiveRating: defenderRate
+          ? defenderLeaderboard()
+          : getLeaderboard(legacyDefensiveRating, { includeAll: true, extraFields: s => ({ games: s.games, goalsAllowed: s.goalsAllowed }), filter: s => s.games > 1 }),
         sportsmanship: hasSportsmanshipData(year, month) ? getLeaderboard(s => s.sportsmanship) : [],
         fouls: hasFoulsData(year, month) ? getLeaderboard(s => s.fouls) : [],
         // Empty in any month without an own goal — getLeaderboard drops zeros.
@@ -834,7 +856,11 @@ router.get('/yearly', async (req: AuthenticatedRequest, res: Response) => {
     const winRate = rankList(s => Math.round((s.wins / s.games) * 100), { min: MIN_RATE_GAMES, extra: s => ({ games: s.games, wins: s.wins }) });
     const sportsmanship = rankList(s => s.sportsmanship);
     const fouls = rankList(s => s.fouls);
-    const defensiveRating = rankList(s => (s.games * 3) - s.goalsAllowed, { min: 2, extra: s => ({ games: s.games, goalsAllowed: s.goalsAllowed }) });
+    const defenderRate = usesDefenderRateForYear(year);
+    const defensiveRating = defenderRate
+      ? rankDefenders(Array.from(stats.entries()), yearGames.length).slice(0, limit)
+          .map(([pid, s]) => ({ player: playerMap.get(pid)!, value: gaPerGame(s), games: s.games, goalsAllowed: s.goalsAllowed }))
+      : rankList(legacyDefensiveRating, { min: 2, extra: s => ({ games: s.games, goalsAllowed: s.goalsAllowed }) });
 
     // Best Duo (scorer-assister combos across the year)
     const duoStats = new Map<string, { ids: [string, string]; contributions: number }>();
@@ -937,7 +963,9 @@ router.get('/yearly', async (req: AuthenticatedRequest, res: Response) => {
         theDecider: marquee(goldenGoals),
         playmaker: marquee(assists),
         ironMan: marquee(appearances),
-        topDefender: marquee(defensiveRating),
+        topDefender: defenderRate
+          ? (ids => ids.length ? defensiveRating.filter(e => ids.includes(e.player.id)) : null)(topDefenderIds(Array.from(stats.entries()), yearGames.length))
+          : marquee(defensiveRating),
         sportsman: marquee(sportsmanship),
         dirtiestPlayer: marquee(fouls),
         // Sits two tiles below ironMan on the report, which reads well: most
@@ -953,6 +981,7 @@ router.get('/yearly', async (req: AuthenticatedRequest, res: Response) => {
       },
       bestDuo: bestDuo.length ? bestDuo : null,
       bestTrio: bestTrio.length ? bestTrio : null,
+      defenderRule: defenderRate ? 'rate' : 'rating',
       leaderboards: { points, goals, assists, goalInvolvements, appearances, ppg, winRate, sportsmanship, fouls, defensiveRating },
     });
   } catch (error) {
@@ -1051,8 +1080,13 @@ router.get('/player/:id/awards', async (req: AuthenticatedRequest, res: Response
         { name: 'Top Goal Contributor', unit: 'Goals + Assists', metric: s => s.goalInvolvements, minimum: 1 },
         { name: 'Top Scorer', unit: 'Goals', metric: s => s.goals, minimum: 1 },
         { name: 'Top Assister', unit: 'Assists', metric: s => s.assists, minimum: 1 },
-        { name: 'Top Defender', unit: 'Defensive Rating', metric: s => (s.games * 3) - s.goalsAllowed, filter: s => s.games > 1 },
       ];
+      const defenderRate = usesDefenderRate(year, month);
+      if (!defenderRate) {
+        awardDefs.push({ name: 'Top Defender', unit: 'Defensive Rating', metric: legacyDefensiveRating, filter: s => s.games > 1 });
+      } else if (topDefenderIds(Array.from(stats.entries()), monthGames.filter(g => g.field !== 'cancelled').length).includes(playerId)) {
+        awards.push({ month, year, award: 'Top Defender', value: gaPerGame(stats.get(playerId)!), unit: 'Goals Allowed / Game' });
+      }
 
       // Sportsman of the Month, matching the threshold used by /stats/monthly.
       if (hasSportsmanshipData(year, month)) {
