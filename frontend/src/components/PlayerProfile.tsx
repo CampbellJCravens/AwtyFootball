@@ -346,6 +346,7 @@ export default function PlayerProfile({ playerId, isOwnProfile, onBack, onPlayer
           'Top Scorer': '⚽',
           'Top Assister': '🤝',
           'Top Defender': '🛡️',
+          'Two-Way Player': '⚖️',
           'Top Duo': '🤜🤛',
         };
         const grouped = awards.reduce<Record<string, typeof awards>>((acc, a) => {
@@ -394,7 +395,7 @@ export default function PlayerProfile({ playerId, isOwnProfile, onBack, onPlayer
                                 </span>
                               )}
                             </div>
-                            <span className="text-xs font-medium text-text-primary">{a.unit === 'Goals Allowed / Game' ? a.value.toFixed(2) : a.value} {a.unit}</span>
+                            <span className="text-xs font-medium text-text-primary">{a.unit.includes('60 min') ? `${a.unit.startsWith('+/-') && a.value > 0 ? '+' : ''}${a.value.toFixed(2)}` : a.value} {a.unit}</span>
                           </div>
                         ))}
                       </div>

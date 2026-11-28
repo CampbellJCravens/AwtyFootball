@@ -1,4 +1,45 @@
-# Top Defender: measure defending, not attendance — PRD v1.0 (2026-11-28)
+# Top Defender: measure defending, not attendance — PRD v2.0 (2026-11-28)
+
+## v2 (supersedes v1's monthly GA-per-game rule before it ever went live)
+
+Why: split-half reliability of GA per game is 0.04–0.05 over a month (3–4
+games), 0.24 over half a season and 0.38 over a full one. 4.8% of goals-against
+charges (109/2289) land while the player is OFF the pitch, because attribution
+handled swaps but not leave/join.
+
+Owner decisions 2026-11-28:
+1. On-pitch attribution (goals for and against only while on the pitch) for
+   games from 1 Dec 2026. Earlier games keep whole-game charging.
+2. Rate is per 60 minutes on the pitch.
+3. Top Defender is a ROLLING 3-MONTH award: the shown month plus the two
+   before it (the Dec 2026 award covers Oct–Dec). Floor = half the window's
+   games (min 2); ties go to more minutes.
+4. New Two-Way Player: plus/minus (goals for − against, on the pitch) per 60
+   min, with the same window, floor and tiebreak. It is awarded only when positive.
+5. Keeper tracking: not built (the keeper rotates). Post-game polls: no.
+   Defensive-event taps: no. Clean-sheet leaderboard: not requested.
+
+Minutes: playing length = gameOver − startedAt − half-time break, used when
+60–120 min; otherwise 90 (the clock is unreliable: 3 of 15 timed games are
+impossible, median valid 92). Games before Dec 2026 count every player for the
+full length. From Dec 2026, a player's minutes run from kickoff (or their
+first join) to a leave, and resume at a rejoin.
+
+Season awards (2027 on): both stats per 60 over the season, floor half the
+season's games. 2026 season unchanged.
+
+Verified 2026-11-28: `npm test` (26 defender/on-pitch assertions). Local
+backend vs live API identical for Mar/Jun/Oct/Nov 2026 monthly, the 2026 yearly
+and an award history. With the gates temporarily moved (rule from Nov,
+on-pitch from Sep), the route matched an independent Python implementation
+exactly for the Sep–Nov window (12 games, floor 6): Top Defender Connor
+Shannon 0.62 GA/60 (6 GA in 581 min); Two-Way Player Connor Shannon +1.65.
+Home tab cards, formula panel and both leaderboards were checked in headless
+Firefox. Not checked: the share image and profile trophies under the new rule.
+
+---
+
+## v1 (record)
 
 Status: BUILT. Owner decisions 2026-11-28: (1) Dec 2026 onward, past months
 untouched; (2) floor = half the period's games, min 2; (3) no advance notice to
