@@ -1003,7 +1003,8 @@ router.get('/player/:id/awards', async (req: AuthenticatedRequest, res: Response
 
     // Group games by month
     const gamesByMonth = new Map<string, ParsedGame[]>();
-    for (const g of allGames) {
+    // Cancelled games never happened, as in /stats/monthly.
+    for (const g of allGames.filter(g => g.field !== 'cancelled')) {
       const key = `${g.createdAt.getFullYear()}-${g.createdAt.getMonth() + 1}`;
       if (!gamesByMonth.has(key)) gamesByMonth.set(key, []);
       gamesByMonth.get(key)!.push(g);
@@ -1084,7 +1085,7 @@ router.get('/player/:id/awards', async (req: AuthenticatedRequest, res: Response
       const defenderRate = usesDefenderRate(year, month);
       if (!defenderRate) {
         awardDefs.push({ name: 'Top Defender', unit: 'Defensive Rating', metric: legacyDefensiveRating, filter: s => s.games > 1 });
-      } else if (topDefenderIds(Array.from(stats.entries()), monthGames.filter(g => g.field !== 'cancelled').length).includes(playerId)) {
+      } else if (topDefenderIds(Array.from(stats.entries()), monthGames.length).includes(playerId)) {
         awards.push({ month, year, award: 'Top Defender', value: gaPerGame(stats.get(playerId)!), unit: 'Goals Allowed / Game' });
       }
 
