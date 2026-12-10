@@ -35,10 +35,13 @@ export default function PlayerList({ players, games = [], onEdit, onDelete, onPl
     return stats;
   }, [games]);
 
+  // Guest1..GuestN are per-game slots, not people, so they are never roster members.
+  const people = useMemo(() => players.filter(p => !/^Guest\d+$/.test(p.name)), [players]);
+
   // Search matches BOTH groups; current roster on top, prior members split out.
   const { current, prior } = useMemo(() => {
     const q = searchQuery.toLowerCase().trim();
-    const filtered = players
+    const filtered = people
       .filter(player => !alumniOnly || player.isAlumni)
       // Typing a year finds that class — it is what anyone would try, and a
       // year never collides with a name.
@@ -50,21 +53,21 @@ export default function PlayerList({ players, games = [], onEdit, onDelete, onPl
       current: filtered.filter(p => p.onRoster),
       prior: filtered.filter(p => !p.onRoster),
     };
-  }, [players, searchQuery, alumniOnly]);
+  }, [people, searchQuery, alumniOnly]);
 
   const alumniCount = useMemo(() => players.filter(p => p.isAlumni).length, [players]);
 
   // Alumni share of the current roster. Unfiltered by search — this is a
   // standing figure about the club, not about what you're looking at.
   const rosterAlumni = useMemo(() => {
-    const roster = players.filter(p => p.onRoster);
+    const roster = people.filter(p => p.onRoster);
     const count = roster.filter(p => p.isAlumni).length;
     return {
       count,
       total: roster.length,
       pct: roster.length ? Math.round((count / roster.length) * 100) : 0,
     };
-  }, [players]);
+  }, [people]);
 
   const searching = searchQuery.trim().length > 0;
   // Prior members are collapsed by default, but auto-revealed when a search matches one.

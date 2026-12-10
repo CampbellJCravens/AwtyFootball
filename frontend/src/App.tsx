@@ -15,6 +15,7 @@ import TopHeader from './components/TopHeader';
 import BottomNav from './components/BottomNav';
 import DuesPage from './components/DuesPage';
 import GameModuleCondensed from './components/GameModuleCondensed';
+import GamesFeedGroups from './components/GamesFeedGroups';
 import GameModuleExpanded from './components/GameModuleExpanded';
 import DeleteConfirmationModal from './components/DeleteConfirmationModal';
 import WhatsappSyncModal from './components/WhatsappSyncModal';
@@ -403,9 +404,9 @@ function App() {
               <p className="text-text-tertiary text-lg">No games yet.</p>
             </div>
           ) : (
-            [...games]
-              .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
-              .map((game) => (
+            <GamesFeedGroups
+              games={games}
+              renderGame={(game) => (
                 <GameModuleCondensed
                   key={game.id}
                   gameId={game.id}
@@ -421,7 +422,8 @@ function App() {
                   showDelete={isAdmin}
                   showEditDate={isAdmin}
                 />
-              ))
+              )}
+            />
           )}
         </div>
       </div>
