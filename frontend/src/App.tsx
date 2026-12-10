@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { Player, fetchPlayers, deletePlayer } from './api/players';
+import { Player, fetchPlayers, deletePlayer, PlayerHasDuesError, DuesFootprint } from './api/players';
+import MovePlayerDuesModal from './components/MovePlayerDuesModal';
 import { Game, GameField, CancelReason, fetchGames, createGame, updateGame, deleteGame, importGameFromCsvNew, parseAvailableGames } from './api/games';
 import { Achievement, fetchNewAchievements } from './api/stats';
 import { useAuth } from './contexts/AuthContext';
@@ -64,6 +65,7 @@ function App() {
   const [homeMonth, setHomeMonth] = useState<{ month: number; year: number } | null>(null);
   const [gameToDelete, setGameToDelete] = useState<string | null>(null);
   const [playerToDelete, setPlayerToDelete] = useState<Player | null>(null);
+  const [duesToMove, setDuesToMove] = useState<{ player: Player; dues: DuesFootprint } | null>(null);
   const [showImportModal, setShowImportModal] = useState(false);
   const [showWhatsappModal, setShowWhatsappModal] = useState(false);
   // After creating a game, prompt for its field. Bumping gameModuleRefresh
@@ -199,9 +201,22 @@ function App() {
       setPlayers(players.filter(p => p.id !== playerToDelete.id));
       setPlayerToDelete(null);
     } catch (err) {
+      if (err instanceof PlayerHasDuesError) {
+        setDuesToMove({ player: playerToDelete, dues: err.dues });
+        setPlayerToDelete(null);
+        return;
+      }
       setError(err instanceof Error ? err.message : 'Failed to delete player');
       setPlayerToDelete(null);
     }
+  };
+
+  const handleMoveDuesAndDelete = async (moveDuesTo: string) => {
+    if (!duesToMove) return;
+    const gone = duesToMove.player.id;
+    await deletePlayer(gone, moveDuesTo);
+    setPlayers(prev => prev.filter(p => p.id !== gone));
+    setDuesToMove(null);
   };
 
   const handleCancelDeletePlayer = () => {
@@ -796,6 +811,16 @@ function App() {
             onConfirm={handleConfirmDeletePlayer}
             onCancel={handleCancelDeletePlayer}
             itemType="player"
+          />
+        )}
+
+        {duesToMove && (
+          <MovePlayerDuesModal
+            player={duesToMove.player}
+            players={players}
+            dues={duesToMove.dues}
+            onConfirm={handleMoveDuesAndDelete}
+            onCancel={() => setDuesToMove(null)}
           />
         )}
 

@@ -105,17 +105,33 @@ export async function updatePlayer(id: string, data: UpdatePlayerData): Promise<
   return response.json();
 }
 
-// Delete a player
-export async function deletePlayer(id: string): Promise<void> {
-  const response = await fetch(`${API_BASE_URL}/players/${id}`, {
+export interface DuesFootprint {
+  years: { duesYear: number; amountOwed: string; left: boolean }[];
+  payments: number;
+  paidTotal: string;
+}
+
+export class PlayerHasDuesError extends Error {
+  constructor(public readonly dues: DuesFootprint) {
+    super('This player has dues on file.');
+  }
+}
+
+// Delete a player. A player with dues on file needs moveDuesTo; without it
+// this throws PlayerHasDuesError carrying what they hold.
+export async function deletePlayer(id: string, moveDuesTo?: string): Promise<void> {
+  const qs = moveDuesTo ? `?moveDuesTo=${encodeURIComponent(moveDuesTo)}` : '';
+  const response = await fetch(`${API_BASE_URL}/players/${id}${qs}`, {
     method: 'DELETE',
     credentials: 'include', // Include cookies for authentication
   });
   if (!response.ok) {
+    const body = await response.json().catch(() => ({}));
+    if (response.status === 409 && body.dues) throw new PlayerHasDuesError(body.dues);
     if (response.status === 404) {
       throw new Error('Player not found');
     }
-    throw new Error('Failed to delete player');
+    throw new Error(body.error || 'Failed to delete player');
   }
 }
 

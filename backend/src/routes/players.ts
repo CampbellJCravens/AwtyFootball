@@ -6,6 +6,7 @@ import { requireAdmin, AuthenticatedRequest } from '../middleware/auth';
 import { resyncPollsForPhone } from '../services/whatsapp/polls';
 import { clearPlayerClaims } from '../services/phoneLinks';
 import { refusedPlayerFields } from '../services/playerWrites';
+import { deletePlayerMovingDues, duesFootprint } from '../services/playerDelete';
 import rateLimit from 'express-rate-limit';
 
 const router = Router();
@@ -248,19 +249,20 @@ router.patch('/:id', anonLimit(30), async (req: AuthenticatedRequest, res: Respo
   }
 });
 
-// DELETE /api/players/:id - Delete a player (admin only)
+// DELETE /api/players/:id - Delete a player (admin only). A player with dues on
+// file needs ?moveDuesTo=<playerId>; without it the reply is 409 with what they hold.
 router.delete('/:id', requireAdmin, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const { id } = req.params;
-    await prisma.player.delete({
-      where: { id },
-    });
+    const moveDuesTo = typeof req.query.moveDuesTo === 'string' && req.query.moveDuesTo ? req.query.moveDuesTo : null;
+    const result = await deletePlayerMovingDues(id, moveDuesTo);
+    if (result.status === 'not_found') return res.status(404).json({ error: 'Player not found' });
+    if (result.status === 'bad_target') return res.status(400).json({ error: result.reason });
+    if (result.status === 'needs_target') {
+      return res.status(409).json({ error: 'This player has dues on file. Choose who they move to.', dues: await duesFootprint(id) });
+    }
     res.status(204).send();
   } catch (error: any) {
-    if (error.code === 'P2025') {
-      // Prisma record not found error
-      return res.status(404).json({ error: 'Player not found' });
-    }
     res.status(500).json({ error: 'Failed to delete player' });
   }
 });
