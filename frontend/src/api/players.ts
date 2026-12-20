@@ -9,6 +9,7 @@ export interface Player {
   onRoster: boolean;         // false = prior member (no longer on the current roster)
   isAlumni: boolean;         // school-affiliated and dues-exempt; broader than "graduated"
   graduationYear: number | null; // class year, null is normal for non-graduating alumni
+  alumniKind: 'dad' | null;   // 'dad' = school dad whose children are the alumni; null = graduate
   memberSince: number | null; // first dues year; hand-seeded, null = unknown
   staminaExempt: boolean;    // never counted in Lack of Stamina (standing arrangement)
   hasPhone: boolean;         // whether a WhatsApp number is linked (safe to show)
@@ -24,6 +25,7 @@ export interface CreatePlayerData {
   phone?: string;
   isAlumni?: boolean;
   graduationYear?: number | null;
+  alumniKind?: 'dad' | null;
 }
 
 export interface UpdatePlayerData {
@@ -36,6 +38,7 @@ export interface UpdatePlayerData {
   isAlumni?: boolean;
   staminaExempt?: boolean;
   graduationYear?: number | null;
+  alumniKind?: 'dad' | null;
 }
 
 // Fetch all players

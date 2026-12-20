@@ -7,6 +7,7 @@ import {
   planPromotion,
   promoteGuest,
   PromotionBlocked,
+  JoinAs,
 } from '../services/guests';
 import { unlinkGuestPhone } from '../services/phoneLinks';
 import { resyncPollsForPhone } from '../services/whatsapp/polls';
@@ -101,6 +102,10 @@ const duesYearFrom = (value: unknown): number | null => {
   return Number.isInteger(n) && n > 2000 && n < 2100 ? n : null;
 };
 
+// Absent = let the plan decide from the player and the name.
+const joinAsFrom = (value: unknown): JoinAs | null =>
+  value === 'member' || value === 'alumni' || value === 'dad' ? value : null;
+
 // GET /api/guests/:id/promotion?duesYear= — what converting would change. The
 // confirm screen runs off this; the write runs off the same plan.
 router.get('/:id/promotion', requireAdmin, async (req: AuthenticatedRequest, res: Response) => {
@@ -109,6 +114,7 @@ router.get('/:id/promotion', requireAdmin, async (req: AuthenticatedRequest, res
   try {
     res.json(await planPromotion(req.params.id, duesYear, {
       attachPlayerId: typeof req.query.attachPlayerId === 'string' ? req.query.attachPlayerId : null,
+      joinAs: joinAsFrom(req.query.joinAs),
     }));
   } catch (error: any) {
     if (error instanceof PromotionBlocked) {
@@ -127,6 +133,7 @@ router.post('/:id/promote', requireAdmin, async (req: AuthenticatedRequest, res:
   try {
     const result = await promoteGuest(req.params.id, duesYear, {
       attachPlayerId: typeof req.body?.attachPlayerId === 'string' ? req.body.attachPlayerId : null,
+      joinAs: joinAsFrom(req.body?.joinAs),
       acknowledgeNameClash: req.body?.acknowledgeNameClash === true,
     });
     // Her number now points at the member: give upcoming polls to the member row.

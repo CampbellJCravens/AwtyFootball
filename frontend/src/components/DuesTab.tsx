@@ -235,10 +235,12 @@ export default function DuesTab({ players }: { players: Player[] }) {
   const perGameRows = live.filter(m => m.perGame);
   const yearly = live.filter(m => !m.perGame);
   const paidRows = yearly.filter(isPaid);
-  const alumniRows = yearly.filter(m => m.status === 'exempt' && m.exemption === 'alumni');
+  const alumniAll = yearly.filter(m => m.status === 'exempt' && m.exemption === 'alumni');
+  const dadRows = alumniAll.filter(m => m.alumniKind === 'dad');
+  const alumniRows = alumniAll.filter(m => m.alumniKind !== 'dad');
   const otherExempt = yearly.filter(m => m.status === 'exempt' && m.exemption !== 'alumni');
   const openRows = yearly.filter(m => !isPaid(m) && m.status !== 'exempt');
-  const settled = [...paidRows, ...alumniRows, ...otherExempt];
+  const settled = [...paidRows, ...alumniAll, ...otherExempt];
   const total = (rows: DuesMemberRow[], k: 'amountPaid' | 'balance') =>
     rows.reduce((sum, r) => sum + Math.max(0, Number(r[k])), 0).toFixed(2);
   const group = (label: string, count: number, peek: string, children: React.ReactNode) => count > 0 && (
@@ -513,6 +515,7 @@ export default function DuesTab({ players }: { players: Player[] }) {
           {group('Paid & not billed', settled.length, `${money(total(paidRows, 'amountPaid'))} collected`, <>
             {sub('Paid in full', paidRows, `${money(total(paidRows, 'amountPaid'))}`)}
             {sub('Alumni', alumniRows)}
+            {sub('Alumni dads', dadRows)}
             {sub('Other exempt', otherExempt)}
           </>)}
           {group(`Left before ${year}`, leftRows.length,

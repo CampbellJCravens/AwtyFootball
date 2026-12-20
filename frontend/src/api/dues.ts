@@ -25,6 +25,7 @@ export interface DuesMemberRow {
   name: string;
   onRoster: boolean;
   isAlumni: boolean;
+  alumniKind: string | null;
   memberSince: number | null;
   amountOwed: string;
   amountPaid: string;

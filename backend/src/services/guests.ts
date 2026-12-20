@@ -446,12 +446,36 @@ export interface PromotionPlan {
   billableVisitsCleared: number; // every year's billable guest games, written off by joining
   paymentsCredited: { count: number; total: string };
   memberAmount: string;
+  /** How they join: a paying member, or alumni (graduate or dad), who owe nothing. */
+  joinAs: JoinAs;
+  amountOwed: string;
   /** Same name as an existing player — the caller has to choose. */
   nameClashPlayerIds: string[];
   blocked: string | null;
 }
 
 export class PromotionBlocked extends Error {}
+
+export type JoinAs = 'member' | 'alumni' | 'dad';
+
+/**
+ * What joining costs. Alumni and dads play free, the same rule the Dues tab
+ * uses for everyone else (owner 2026-12-20, after Gaultier Tardy was billed
+ * $175 on conversion). Converting onto a player who is already alumni keeps
+ * them alumni unless the admin says otherwise.
+ */
+export function joinTerms(
+  requested: JoinAs | null | undefined,
+  existing: { isAlumni: boolean; alumniKind: string | null } | null,
+  guestName: string,
+  memberAmount: Prisma.Decimal.Value,
+): { joinAs: JoinAs; amountOwed: Prisma.Decimal } {
+  const fallback: JoinAs = existing?.isAlumni
+    ? existing.alumniKind === 'dad' ? 'dad' : 'alumni'
+    : /^dad\b/i.test(guestName.trim()) ? 'dad' : 'member';
+  const joinAs = requested ?? fallback;
+  return { joinAs, amountOwed: joinAs === 'member' ? new Prisma.Decimal(memberAmount) : new Prisma.Decimal(0) };
+}
 
 /**
  * What promoting this guest would do. The write below runs off this same plan,
@@ -460,7 +484,7 @@ export class PromotionBlocked extends Error {}
 export async function planPromotion(
   guestId: string,
   duesYear: number,
-  opts: { attachPlayerId?: string | null } = {},
+  opts: { attachPlayerId?: string | null; joinAs?: JoinAs | null } = {},
 ): Promise<PromotionPlan> {
   const guest = await prisma.guest.findUnique({ where: { id: guestId } });
   if (!guest) throw new PromotionBlocked('no_such_guest');
@@ -481,11 +505,14 @@ export async function planPromotion(
   // A former member rejoins as herself, never as a same-named twin.
   const attach = opts.attachPlayerId ?? guest.formerPlayerId ?? null;
   let keptMemberSince: number | null = null;
+  let existing: { isAlumni: boolean; alumniKind: string | null } | null = null;
   if (attach) {
     const target = await prisma.player.findUnique({ where: { id: attach } });
     if (!target) throw new PromotionBlocked('no_such_player');
     keptMemberSince = target.memberSince;
+    existing = { isAlumni: target.isAlumni, alumniKind: target.alumniKind ?? null };
   }
+  const terms = joinTerms(opts.joinAs, existing, guest.name, config.memberAmount);
 
   // A number is one person. Refuse rather than move it off somebody else.
   if (guest.phone) {
@@ -513,6 +540,8 @@ export async function planPromotion(
     billableVisitsCleared: ledger?.billableVisits ?? 0,
     paymentsCredited: { count: payments.length, total: total.toFixed(2) },
     memberAmount: new Prisma.Decimal(config.memberAmount).toFixed(2),
+    joinAs: terms.joinAs,
+    amountOwed: terms.amountOwed.toFixed(2),
     nameClashPlayerIds: clashes,
     blocked: null,
   };
@@ -529,12 +558,16 @@ export interface PromotionResult {
 export async function promoteGuest(
   guestId: string,
   duesYear: number,
-  opts: { attachPlayerId?: string | null; acknowledgeNameClash?: boolean } = {},
+  opts: { attachPlayerId?: string | null; acknowledgeNameClash?: boolean; joinAs?: JoinAs | null } = {},
 ): Promise<PromotionResult> {
   const plan = await planPromotion(guestId, duesYear, opts);
   if (plan.nameClashPlayerIds.length && !opts.acknowledgeNameClash) {
     throw new PromotionBlocked(`name_taken:${plan.nameClashPlayerIds.join(',')}`);
   }
+
+  const alumni = plan.joinAs === 'member'
+    ? { isAlumni: false, alumniKind: null }
+    : { isAlumni: true, alumniKind: plan.joinAs === 'dad' ? 'dad' : null };
 
   return prisma.$transaction(async tx => {
     // Slots her number claimed in upcoming games go back to the pool; the member
@@ -547,6 +580,7 @@ export async function promoteGuest(
           data: {
             onRoster: true,
             memberSince: plan.memberSince,
+            ...alumni,
             ...(plan.phone ? { phone: plan.phone } : {}),
           },
         })
@@ -555,6 +589,7 @@ export async function promoteGuest(
             name: plan.playerName,
             onRoster: true,
             memberSince: plan.memberSince,
+            ...alumni,
             ...(plan.phone ? { phone: plan.phone } : {}),
           },
         });
@@ -586,17 +621,18 @@ export async function promoteGuest(
     }
 
     // Without a roster entry she lands in "unrostered payments" instead of the
-    // member table. Full member amount (owner 2026-09-17); discounts stay a
-    // human decision recorded in `note`.
+    // member table. Full member amount (owner 2026-09-17), or nothing for alumni
+    // and dads; discounts stay a human decision recorded in `note`.
     const entry = await tx.duesRosterEntry.upsert({
       where: { duesYear_playerId: { duesYear, playerId: player.id } },
       update: {},
       create: {
         duesYear,
         playerId: player.id,
-        amountOwed: new Prisma.Decimal(plan.memberAmount),
+        amountOwed: new Prisma.Decimal(plan.amountOwed),
+        exemption: plan.joinAs === 'member' ? null : 'alumni',
         joinedAt: new Date(),
-        note: `Converted from guest (${plan.guestName})`,
+        note: `Converted from guest (${plan.guestName})${plan.joinAs === 'dad' ? ' as a school dad' : plan.joinAs === 'alumni' ? ' as alumni' : ''}`,
       },
     });
 

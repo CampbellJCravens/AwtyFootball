@@ -34,6 +34,9 @@ const graduationYearSchema = z
   .nullable()
   .optional();
 
+// Only "dad" so far; null = a graduate. Meaningless without isAlumni.
+const alumniKindSchema = z.enum(['dad']).nullable().optional();
+
 export const createPlayerSchema = z.object({
   name: z.string().min(1, 'Name is required').max(200, 'Name must be less than 200 characters'),
   pictureUrl: pictureUrlSchema,
@@ -46,6 +49,7 @@ export const createPlayerSchema = z.object({
   // Class year for alumni who graduated. Null is normal and often permanent —
   // some alumni are school dads whose children are the alumni.
   graduationYear: graduationYearSchema,
+  alumniKind: alumniKindSchema,
 });
 
 export const updatePlayerSchema = z.object({
@@ -60,6 +64,7 @@ export const updatePlayerSchema = z.object({
   // Class year for alumni who graduated. Null is normal and often permanent —
   // some alumni are school dads whose children are the alumni.
   graduationYear: graduationYearSchema,
+  alumniKind: alumniKindSchema,
 });
 
 export type CreatePlayerInput = z.infer<typeof createPlayerSchema>;

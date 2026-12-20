@@ -301,7 +301,7 @@ router.get('/player/:id', async (req: AuthenticatedRequest, res: Response) => {
       player: {
         id: player.id, name: player.name, pictureUrl: avatarUrl(req, player),
         // Public by owner decision 2026-08-23: a class year, not contact details.
-        isAlumni: player.isAlumni, graduationYear: player.graduationYear,
+        isAlumni: player.isAlumni, graduationYear: player.graduationYear, alumniKind: player.alumniKind ?? null,
       },
       aggregate: { games: gamesPlayed, wins, losses, ties, winRate, ppg, goals: totalGoals, ownGoals: totalOwnGoals, assists: totalAssists },
       percentiles,

@@ -247,9 +247,11 @@ export default function PlayerProfile({ playerId, isOwnProfile, onBack, onPlayer
           {/* Only when a year is actually set. Plenty of alumni will never have
               one — school dads whose children are the alumni — and a blank must
               never read as missing data. */}
-          {player.isAlumni && player.graduationYear && (
+          {player.isAlumni && player.alumniKind === 'dad' ? (
+            <p className="text-sm text-gold font-medium">Awty dad</p>
+          ) : player.isAlumni && player.graduationYear ? (
             <p className="text-sm text-gold font-medium">Class of {player.graduationYear}</p>
-          )}
+          ) : null}
           {/* Form dots */}
           <div className="flex gap-1 mt-2">
             {form.map((result, i) => (

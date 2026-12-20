@@ -34,6 +34,7 @@ export interface DuesMemberRow {
   name: string;
   onRoster: boolean;
   isAlumni: boolean;
+  alumniKind: string | null;
   memberSince: number | null;
   amountOwed: string;
   amountPaid: string;
@@ -238,6 +239,7 @@ export const computeDuesYearReport = async (duesYear: number): Promise<DuesYearR
       name: player?.name ?? '(deleted player)',
       onRoster: player?.onRoster ?? false,
       isAlumni: player?.isAlumni ?? false,
+      alumniKind: player?.alumniKind ?? null,
       memberSince: player?.memberSince ?? null,
       amountOwed: money(owed),
       amountPaid: money(paid),

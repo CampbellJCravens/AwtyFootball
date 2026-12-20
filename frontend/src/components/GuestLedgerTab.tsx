@@ -9,6 +9,7 @@ import {
   promoteGuest,
   unlinkGuestPhone,
   type PromotionPlan,
+  type JoinAs,
 } from '../api/guests';
 import { DuesGuestRow, DuesYearNotConfigured, fetchDuesReport, isCollectionWindow } from '../api/dues';
 
@@ -84,10 +85,10 @@ export default function GuestLedgerTab({ players }: GuestLedgerTabProps) {
 
   // The preview IS the confirm step: promotion writes across four tables, so
   // nothing happens until the admin has seen what changes.
-  async function openPromotion(guestId: string, attachPlayerId?: string | null) {
+  async function openPromotion(guestId: string, attachPlayerId?: string | null, joinAs?: JoinAs | null) {
     setPlanError(null);
-    if (!attachPlayerId) setPlan(null);
-    const result = await fetchPromotionPlan(guestId, duesYear, attachPlayerId);
+    if (!attachPlayerId && !joinAs) setPlan(null);
+    const result = await fetchPromotionPlan(guestId, duesYear, attachPlayerId, joinAs);
     if ('error' in result) {
       setPlanError(
         result.error === 'name_taken'
@@ -104,6 +105,7 @@ export default function GuestLedgerTab({ players }: GuestLedgerTabProps) {
     setPromoting(true);
     const result = await promoteGuest(plan.guestId, plan.duesYear, {
       attachPlayerId: plan.attachPlayerId,
+      joinAs: plan.joinAs,
       acknowledgeNameClash: plan.nameClashPlayerIds.length > 0,
     });
     setPromoting(false);
@@ -490,7 +492,7 @@ export default function GuestLedgerTab({ players }: GuestLedgerTabProps) {
               Already a member under another name?
               <select
                 value={plan.attachPlayerId ?? ''}
-                onChange={e => openPromotion(plan.guestId, e.target.value || null)}
+                onChange={e => openPromotion(plan.guestId, e.target.value || null, null)}
                 className="mt-1 w-full px-3 py-2 border border-border-emphasis rounded-lg text-sm bg-surface text-text-primary outline-none focus:ring-2 focus:ring-accent"
               >
                 <option value="">No — create a new player called {plan.guestName}</option>
@@ -501,6 +503,23 @@ export default function GuestLedgerTab({ players }: GuestLedgerTabProps) {
                 ))}
               </select>
             </label>
+
+            <div className="mt-3">
+              <div className="text-[11px] font-semibold text-text-tertiary uppercase tracking-wide mb-1">Joins as</div>
+              <div className="flex gap-1.5" role="group" aria-label="Joins as">
+                {(['member', 'alumni', 'dad'] as JoinAs[]).map(k => (
+                  <button
+                    key={k}
+                    type="button"
+                    aria-pressed={plan.joinAs === k}
+                    onClick={() => openPromotion(plan.guestId, plan.attachPlayerId, k)}
+                    className={`flex-1 px-2 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${plan.joinAs === k ? 'bg-gold text-black border-gold' : 'bg-surface-raised text-text-secondary border-border-emphasis'}`}
+                  >
+                    {k === 'member' ? `Member · $${plan.memberAmount}` : k === 'alumni' ? 'Alumni · free' : 'Dad · free'}
+                  </button>
+                ))}
+              </div>
+            </div>
 
             <ul className="mt-3 space-y-1.5 text-sm text-text-secondary">
               <li>
@@ -515,8 +534,11 @@ export default function GuestLedgerTab({ players }: GuestLedgerTabProps) {
                 )}
               </li>
               <li>
-                Owes the full member amount{' '}
-                <strong className="text-text-primary">${plan.memberAmount}</strong>
+                {plan.joinAs === 'member' ? (
+                  <>Owes the full member amount{' '}<strong className="text-text-primary">${plan.memberAmount}</strong></>
+                ) : (
+                  <>Marked as {plan.joinAs === 'dad' ? 'an alumni dad' : 'alumni'}, owes <strong className="text-text-primary">$0</strong></>
+                )}
               </li>
               <li>
                 Stops billing <strong className="text-text-primary">{plan.visitsRetiredFromBilling}</strong>{' '}
@@ -554,7 +576,7 @@ export default function GuestLedgerTab({ players }: GuestLedgerTabProps) {
                 disabled={promoting}
                 className="flex-1 px-3 py-2 rounded-lg bg-gold text-black text-sm font-semibold disabled:opacity-50"
               >
-                {promoting ? 'Converting…' : 'Make a member'}
+                {promoting ? 'Converting…' : plan.joinAs === 'member' ? 'Make a member' : plan.joinAs === 'dad' ? 'Add as alumni dad' : 'Add as alumni'}
               </button>
               <button
                 onClick={() => { setPlan(null); setPlanError(null); }}

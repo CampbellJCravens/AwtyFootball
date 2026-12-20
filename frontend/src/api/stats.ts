@@ -6,6 +6,7 @@ export interface PlayerStatsPlayer {
   pictureUrl: string | null;
   isAlumni?: boolean;
   graduationYear?: number | null;
+  alumniKind?: 'dad' | null;
 }
 
 export interface MatchHistoryEntry {

@@ -22,6 +22,7 @@ export default function EditPlayerModal({ player, onClose, onSuccess, isAdmin = 
   const [staminaExempt, setStaminaExempt] = useState(false);
   const [memberSince, setMemberSince] = useState('');
   const [graduationYear, setGraduationYear] = useState('');
+  const [alumniKind, setAlumniKind] = useState<'dad' | null>(null);
 
   useEffect(() => {
     if (player) {
@@ -32,6 +33,7 @@ export default function EditPlayerModal({ player, onClose, onSuccess, isAdmin = 
       setStaminaExempt(player.staminaExempt);
       setMemberSince(player.memberSince ? String(player.memberSince) : '');
       setGraduationYear(player.graduationYear ? String(player.graduationYear) : '');
+      setAlumniKind(player.alumniKind ?? null);
       setPicturePreview(player.pictureUrl);
       setPictureFile(null);
       setImagePosition({ x: 50, y: 50 }); // Reset position
@@ -126,7 +128,8 @@ export default function EditPlayerModal({ player, onClose, onSuccess, isAdmin = 
         memberSince: memberSince.trim() === '' ? null : Number(memberSince),
         // Cleared when the player is not alumni, so a year can never linger on
         // someone the field no longer applies to.
-        graduationYear: !isAlumni || graduationYear.trim() === '' ? null : Number(graduationYear),
+        graduationYear: !isAlumni || alumniKind === 'dad' || graduationYear.trim() === '' ? null : Number(graduationYear),
+        alumniKind: isAlumni ? alumniKind : null,
       };
 
       // Phone is an admin-only field (WhatsApp RSVP mapping).
@@ -266,6 +269,33 @@ export default function EditPlayerModal({ player, onClose, onSuccess, isAdmin = 
               whose children are the alumni, so a blank here is a normal and
               permanent state, not missing data. */}
           {isAlumni && (
+            <div className="mb-4">
+              <label className="block text-sm font-medium text-text-secondary mb-2">Kind of alumni</label>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => setAlumniKind(null)}
+                  disabled={isSubmitting}
+                  className={`flex-1 px-4 py-2 rounded-xl text-sm font-medium border transition-colors ${alumniKind === null ? 'bg-accent text-text-on-accent border-accent' : 'bg-surface-raised text-text-secondary border-border-emphasis hover:bg-surface-hover'}`}
+                >
+                  Graduate
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setAlumniKind('dad')}
+                  disabled={isSubmitting}
+                  className={`flex-1 px-4 py-2 rounded-xl text-sm font-medium border transition-colors ${alumniKind === 'dad' ? 'bg-accent text-text-on-accent border-accent' : 'bg-surface-raised text-text-secondary border-border-emphasis hover:bg-surface-hover'}`}
+                >
+                  Dad
+                </button>
+              </div>
+              <p className="mt-1 text-xs text-text-tertiary">
+                Dads are school dads whose children are the alumni. Both play free; this only sorts them.
+              </p>
+            </div>
+          )}
+
+          {isAlumni && alumniKind !== 'dad' && (
             <div className="mb-4">
               <label htmlFor="edit-graduation-year" className="block text-sm font-medium text-text-secondary mb-2">
                 Class year <span className="text-text-tertiary font-normal">(optional)</span>

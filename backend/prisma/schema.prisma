@@ -22,6 +22,10 @@ model Player {
   // Class year, for the alumni who actually graduated. Null is a normal and
   // often permanent state — never treat a blank as incomplete data.
   graduationYear Int?
+  // Which kind of alumni: 'dad' = a school dad whose children are the alumni
+  // (owner 2026-12-20). Null = a graduate, or not alumni. Only a label: the dues
+  // exemption and the alumni % still run off isAlumni alone.
+  alumniKind String?
   // First dues year, hand-seeded: per-player rosters only exist from 2025 but
   // the club goes back to 2018, so tenure cannot be derived. Null = unknown,
   // which reads as "not yet entered" rather than "rookie".

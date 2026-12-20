@@ -15,6 +15,7 @@ interface PlayerListProps {
 export default function PlayerList({ players, games = [], onEdit, onDelete, onPlayerClick, showActions = true }: PlayerListProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [alumniOnly, setAlumniOnly] = useState(false);
+  const [dadsOnly, setDadsOnly] = useState(false);
   const [priorOpen, setPriorOpen] = useState(false);
 
   // Compute per-player stats from games
@@ -43,6 +44,7 @@ export default function PlayerList({ players, games = [], onEdit, onDelete, onPl
     const q = searchQuery.toLowerCase().trim();
     const filtered = people
       .filter(player => !alumniOnly || player.isAlumni)
+      .filter(player => !dadsOnly || (player.isAlumni && player.alumniKind === 'dad'))
       // Typing a year finds that class — it is what anyone would try, and a
       // year never collides with a name.
       .filter(player =>
@@ -53,9 +55,10 @@ export default function PlayerList({ players, games = [], onEdit, onDelete, onPl
       current: filtered.filter(p => p.onRoster),
       prior: filtered.filter(p => !p.onRoster),
     };
-  }, [people, searchQuery, alumniOnly]);
+  }, [people, searchQuery, alumniOnly, dadsOnly]);
 
   const alumniCount = useMemo(() => players.filter(p => p.isAlumni).length, [players]);
+  const dadCount = useMemo(() => players.filter(p => p.isAlumni && p.alumniKind === 'dad').length, [players]);
 
   // Alumni share of the current roster. Unfiltered by search — this is a
   // standing figure about the club, not about what you're looking at.
@@ -122,6 +125,16 @@ export default function PlayerList({ players, games = [], onEdit, onDelete, onPl
             className={`mt-2 px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors ${alumniOnly ? 'bg-gold text-text-on-accent border-gold' : 'bg-surface-raised text-text-secondary border-border-emphasis hover:bg-surface-hover'}`}
           >
             Alumni ({alumniCount})
+          </button>
+        )}
+        {dadCount > 0 && (
+          <button
+            type="button"
+            onClick={() => setDadsOnly(v => !v)}
+            aria-pressed={dadsOnly}
+            className={`mt-2 ml-2 px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors ${dadsOnly ? 'bg-gold text-text-on-accent border-gold' : 'bg-surface-raised text-text-secondary border-border-emphasis hover:bg-surface-hover'}`}
+          >
+            Dads ({dadCount})
           </button>
         )}
       </div>

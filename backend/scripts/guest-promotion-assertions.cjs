@@ -19,7 +19,7 @@ const db = {
 
 require.cache[prismaPath] = { id: prismaPath, filename: prismaPath, loaded: true, exports: { default: db, __esModule: true } };
 
-const { computeGuestLedger, FREE_TRIAL_VISITS } = require('../src/services/guests');
+const { computeGuestLedger, FREE_TRIAL_VISITS, joinTerms } = require('../src/services/guests');
 
 let pass = 0;
 const fail = [];
@@ -82,6 +82,16 @@ const billable = async () => (await computeGuestLedger()).find(r => r.guestId ==
   setup({ perYear: { 2026: 5 } });
   const still = (await computeGuestLedger()).find(r => r.guestId === 'am');
   check('a plain guest reports none', [still.promotedPlayerId, still.promotedYear], [null, null]);
+
+  // Alumni and dads join free; a member pays the full amount (owner 2026-12-20).
+  const terms = (...a) => { const t = joinTerms(...a); return [t.joinAs, t.amountOwed.toFixed(2)]; };
+  check('a new guest joins as a paying member', terms(null, null, 'Gaultier Tardy', 175), ['member', '175.00']);
+  check('choosing alumni bills nothing', terms('alumni', null, 'Gaultier Tardy', 175), ['alumni', '0.00']);
+  check('a guest named "Dad - X" defaults to dad, free', terms(null, null, 'Dad - Pascale', 175), ['dad', '0.00']);
+  check('"Daddy" is not a dad prefix', terms(null, null, 'Daddy Long', 175)[0], 'member');
+  check('attaching to an alumni player stays alumni', terms(null, { isAlumni: true, alumniKind: null }, 'Taymour', 175), ['alumni', '0.00']);
+  check('attaching to an alumni dad stays a dad', terms(null, { isAlumni: true, alumniKind: 'dad' }, 'Deno', 175), ['dad', '0.00']);
+  check('the admin can still bill an alumni player', terms('member', { isAlumni: true, alumniKind: null }, 'X', 175), ['member', '175.00']);
 
   console.log(`${pass} passed, ${fail.length} failed`);
   fail.forEach(f => console.log('  FAIL ' + f));

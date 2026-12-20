@@ -82,8 +82,13 @@ export interface PromotionPlan {
   billableVisitsCleared: number;
   paymentsCredited: { count: number; total: string };
   memberAmount: string;
+  joinAs: JoinAs;
+  amountOwed: string;
   nameClashPlayerIds: string[];
 }
+
+/** Member pays dues; alumni and school dads play free. */
+export type JoinAs = 'member' | 'alumni' | 'dad';
 
 export interface PromotionRefused {
   error: string;
@@ -94,10 +99,12 @@ export interface PromotionRefused {
 export async function fetchPromotionPlan(
   guestId: string,
   duesYear: number,
-  attachPlayerId?: string | null
+  attachPlayerId?: string | null,
+  joinAs?: JoinAs | null
 ): Promise<PromotionPlan | PromotionRefused> {
   const q = new URLSearchParams({ duesYear: String(duesYear) });
   if (attachPlayerId) q.set('attachPlayerId', attachPlayerId);
+  if (joinAs) q.set('joinAs', joinAs);
   const res = await fetch(`${API_BASE_URL}/guests/${guestId}/promotion?${q}`, { credentials: 'include' });
   const body = await res.json();
   if (!res.ok) return body as PromotionRefused;
@@ -107,7 +114,7 @@ export async function fetchPromotionPlan(
 export async function promoteGuest(
   guestId: string,
   duesYear: number,
-  opts: { attachPlayerId?: string | null; acknowledgeNameClash?: boolean } = {}
+  opts: { attachPlayerId?: string | null; acknowledgeNameClash?: boolean; joinAs?: JoinAs | null } = {}
 ): Promise<{ playerId: string; created: boolean } | PromotionRefused> {
   const res = await fetch(`${API_BASE_URL}/guests/${guestId}/promote`, {
     method: 'POST',
