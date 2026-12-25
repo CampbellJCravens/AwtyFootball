@@ -48,6 +48,9 @@ any app or database change, auto-posting to WhatsApp, 2025 comparison (3 games o
    since most members have no Claude account. First name plus last initial, photos kept.
    Two photos that include children are replaced by initials (`NO_PHOTO` in the script).
 2. Banter awards are in.
+3. Added on request: noindex tag, Players of the Month, and Share my card (canvas picture;
+   share/save only on the live site, preview only in the review copy).
+   December settles itself once no Saturday is left in the year.
 
 ## Refresh after a game
 `cd backend && node scripts/season-review.cjs` reads the newest `~/afc-backups` export

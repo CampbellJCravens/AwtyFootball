@@ -16,6 +16,13 @@ const src = process.argv[2] || path.join(dir, fs.readdirSync(dir).filter(f => /^
 const raw = JSON.parse(zlib.gunzipSync(fs.readFileSync(src)));
 const tables = Array.isArray(raw.tables) || !raw.tables ? raw : raw.tables;
 
+// The awards route skips the month in progress. Once no Saturday is left in the
+// year the season is over, so let it see January and settle December.
+const RealDate = Date;
+const lastGame = new RealDate(Math.max(...tables.Game.filter(g => g.field !== 'cancelled' && g.createdAt.startsWith(YEAR)).map(g => +new RealDate(g.createdAt))));
+const seasonOver = new RealDate(+lastGame + 7 * 864e5).getFullYear() > YEAR;
+if (seasonOver) globalThis.Date = class extends RealDate { constructor(...a) { a.length ? super(...a) : super(YEAR + 1, 0, 2); } };
+
 const DATES = /^(createdAt|updatedAt|startedAt|date)$/;
 const rows = m => (tables[m[0].toUpperCase() + m.slice(1)] || []).map(r => {
   const o = { ...r };
@@ -109,7 +116,13 @@ const KEY_GAMES = [
   const max = (m) => { const v = Math.max(0, ...m.values()); return v ? { ps: [...m].filter(e => e[1] === v).map(e => ix.get(e[0])), v } : null; };
 
   const monthly = new Map();
-  for (const id of order) monthly.set(id, (await call('/player/:id/awards', {}, { id })).filter(a => a.year === YEAR).map(a => ({ m: a.month - 1, a: a.award.replace(' of the Month', '') })).reverse());
+  for (const id of order) monthly.set(id, (await call('/player/:id/awards', {}, { id })).filter(a => a.year === YEAR).map(a => ({ m: a.month - 1, a: a.award.replace(' of the Month', ''), v: a.value })).reverse());
+
+  const months = Array.from({ length: 12 }, (_, m) => {
+    const won = order.flatMap(id => monthly.get(id).filter(a => a.m === m && a.a === 'Player').map(a => [ix.get(id), a.v]));
+    return { ps: won.map(x => x[0]), v: won[0]?.[1] ?? null };
+  });
+  for (const list of monthly.values()) for (const a of list) delete a.v;
 
   const day = d => d.toISOString().slice(0, 10);
   const games = played.map(g => {
@@ -143,7 +156,7 @@ for i,b in json.load(sys.stdin):
   const hasPic = new Set(pics.map(p => p[0]));
   const ptsAll = order.map(id => stat.get(id).pts);
   const data = {
-    through: games.at(-1).d, games, extra, key,
+    through: games.at(-1).d, months, games, extra, key,
     totals: { goals: y.totalGoals, comebacks: y.balance.comebacks, oneGoal: y.balance.oneGoalGames, ties: y.balance.ties, scorers: order.filter(id => stat.get(id).g).length },
     players: order.map((id, i) => { const s = stat.get(id); return {
       name: names[i], pic: hasPic.has(i) ? 1 : 0, gp: s.gp, w: s.w, d: s.d, l: s.l, pts: s.pts, g: s.g, a: s.a, rank: ptsAll.indexOf(s.pts) + 1, run: s.best,
@@ -160,7 +173,8 @@ for i,b in json.load(sys.stdin):
   };
   fs.writeFileSync(path.join(OUT, 'data.js'), 'window.SEASON = {\n' + Object.entries(data).map(([k, v]) =>
     `${JSON.stringify(k)}: ${Array.isArray(v) ? '[\n' + v.map(r => JSON.stringify(r)).join(',\n') + '\n]' : JSON.stringify(v)}`).join(',\n') + '\n};\n');
-  console.log(`${path.basename(src)}: ${games.length} games, ${order.length} players, ${pics.length} photos, through ${data.through}`);
+  console.log(`${path.basename(src)}: ${games.length} games, ${order.length} players, ${pics.length} photos, through ${data.through}, season ${seasonOver ? 'over' : 'still open'}`);
+  console.log('  months', months.map(x => x.ps.map(i => names[i]).join('+') + ' ' + x.v).join(' | '));
   const show = l => l.map(e => (e.ps || [e.p]).map(i => names[i]).join('+') + ' ' + e.v + (e.n ? '/' + e.n : '')).join(', ');
   for (const [k, v] of Object.entries(data.awards)) console.log(' ', k, '=', show(v));
   console.log('  extra', JSON.stringify(extra), JSON.stringify(data.totals));

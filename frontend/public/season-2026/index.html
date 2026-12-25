@@ -6,6 +6,7 @@
 <meta name="claude:search" content="Year in review for the Awty Football Club 2026 season. Pick a player to see their own season card, browse awards, step through key games goal by goal, and follow the points race. Dark green and gold club colours with an animated crest. Also: season recap, wrapped, end of year stats.">
 <script>if(/\/season-2026$/.test(location.pathname))location.replace(location.pathname+'/'+location.hash)</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#051a10">
 <meta property="og:title" content="AFC 2026 season review">
 <meta property="og:description" content="Awards, key games, and your own season card.">
@@ -60,6 +61,11 @@ header{padding-top:28px}
 .pick label{flex:1 1 240px;max-width:420px;font-weight:600}
 select{display:block;width:100%;min-height:50px;margin-top:6px;padding:0 14px;border-radius:10px;border:2px solid #fff;background:var(--base);font-size:17px}
 .btn{min-height:50px;padding:0 20px;border-radius:10px;border:0;background:var(--gold);color:var(--base);font-weight:700}
+#you .ghost,#dlg .ghost{background:none;color:#fff;border:2px solid #ffffffb0}
+#dlg{background:var(--surface);color:#fff;border:0;border-radius:16px;padding:16px;width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px)}#dlg::backdrop{background:#000000b8}
+#cv{display:block;margin:auto;max-width:100%;max-height:calc(100dvh - 170px);border-radius:10px}#dn{color:var(--soft);font-size:15px;margin-block:10px}#dlg .ctl{margin:0}
+#pomh{font-size:24px;margin-top:40px}#pomh+.lede{margin-bottom:16px}
+#pom{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:22px 12px}#pom>div{display:grid;justify-items:center;align-content:start;gap:6px;text-align:center}#pom small{color:var(--gold);font-size:14px;font-weight:600}#pom p{font-size:14px;color:var(--soft)}#pom strong{line-height:1.25;font-size:15px}#pom .duo{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:3px;min-height:64px}
 #card{background:var(--base);border-radius:18px;padding:clamp(18px,3vw,34px);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,48px)}
 .who{display:flex;gap:18px;align-items:center;margin-bottom:20px}
 .who h3{font-size:clamp(26px,4vw,36px);font-weight:800;line-height:1.05}.who p{color:var(--soft)}
@@ -105,9 +111,9 @@ th:first-child,td:first-child{text-align:left}
 #goals .ht{justify-content:center;color:#dcebe4;font-size:14px}
 .ban{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(20px,4vw,48px)}.ban article{border-top:3px solid var(--gold);padding-top:16px;display:grid;gap:14px;align-content:start}
 @media(orientation:portrait){#intro video{object-fit:cover}}
-@media(max-width:800px){#card,.kg{grid-template-columns:minmax(0,1fr)}.aw article{grid-column:span 3}.aw .big{grid-column:span 6}.ban{grid-template-columns:minmax(0,1fr)}
+@media(max-width:800px){#card,.kg{grid-template-columns:minmax(0,1fr)}.aw article{grid-column:span 3}.aw .big{grid-column:span 6}.ban{grid-template-columns:minmax(0,1fr)}#pom{grid-template-columns:repeat(4,minmax(0,1fr))}
 #list{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px}#list button{flex:0 0 235px;scroll-snap-align:start}}
-@media(max-width:520px){.nums{grid-template-columns:1fr 1fr}.aw article,.aw .half{grid-column:span 6}#strip{gap:1px;padding:0 5px}.bar i{border-radius:2px!important}.top{align-items:flex-start}dl div{grid-template-columns:7em 1fr}th,td{padding:8px 6px;font-size:13px}}
+@media(max-width:520px){#pom{grid-template-columns:repeat(3,minmax(0,1fr))}.nums{grid-template-columns:1fr 1fr}.aw article,.aw .half{grid-column:span 6}#strip{gap:1px;padding:0 5px}.bar i{border-radius:2px!important}.top{align-items:flex-start}dl div{grid-template-columns:7em 1fr}th,td{padding:8px 6px;font-size:13px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -125,12 +131,12 @@ th:first-child,td:first-child{text-align:left}
 
 <section class="pitch" id="you">
   <h2>Find your season</h2>
-  <p class="lede">Everyone who played has a card. Pick a name, then copy the link to send yours to the group.</p>
-  <div class="pick"><label for="who">Player<select id="who"></select></label><button class="btn" id="copy">Copy link to this card</button></div>
+  <p class="lede">Everyone who played has a card. Pick a name, then share yours with the group as a picture or a link.</p>
+  <div class="pick"><label for="who">Player<select id="who"></select></label><button class="btn" id="share">Share my card</button><button class="btn ghost" id="copy">Copy link</button></div>
   <div id="card" aria-live="polite"></div>
 </section>
 
-<section><h2>The awards</h2><p class="lede" id="awl"></p><div class="aw" id="awards"></div></section>
+<section><h2>The awards</h2><p class="lede" id="awl"></p><div class="aw" id="awards"></div><h3 id="pomh">Players of the Month</h3><p class="lede">Most points in the month.</p><div id="pom"></div></section>
 
 <section class="alt">
   <h2 id="raceh">Lammy led for good from August</h2>
@@ -149,6 +155,8 @@ th:first-child,td:first-child{text-align:left}
 </section>
 
 <section class="alt"><h2>Banter corner</h2><p class="lede">With love.</p><div class="ban" id="ban"></div></section>
+
+<dialog id="dlg" aria-label="Your season card"><canvas id="cv" width="1080" height="1350" role="img" aria-label="Season card picture"></canvas><p id="dn"></p><div class="ctl"><button class="btn" id="send">Share</button><button class="btn ghost" id="shut">Close</button></div></dialog>
 
 <script src="data.js"></script>
 <script>
@@ -219,7 +227,7 @@ function card(i){me=i;$('who').value=i;const p=P[i];
  draw()}
 $('who').onchange=e=>{card(+e.target.value);try{history.replaceState(null,'','#'+slug(P[me].name))}catch{}};
 $('copy').onclick=async()=>{const b=$('copy');let u=location.href.split('#')[0]+'#'+slug(P[me].name);
- try{await navigator.clipboard.writeText(u);b.textContent='Copied'}catch{b.textContent='Could not copy'}setTimeout(()=>b.textContent='Copy link to this card',1800)};
+ try{await navigator.clipboard.writeText(u);b.textContent='Copied'}catch{b.textContent='Could not copy'}setTimeout(()=>b.textContent='Copy link',1800)};
 
 // Awards
 $('awl').textContent=`Worked out by the same rules as the club app, through ${day(S.through)}.`;
@@ -236,6 +244,37 @@ $('awards').innerHTML=`<article class="big">${av(w.p,110)}<div><h3>Player of the
 ].map(([t,d,l,f])=>`<article><div><h3>${t}</h3><p>${d}</p></div>${ppl(l.map(e=>e.p))}<strong>${f(l[0])}</strong></article>`).join('')+
 `<article class="half"><div><h3>Best Duo</h3><p>The pair who combined for the most goals, one scoring and the other assisting.</p></div>${A.duo.map(d=>ppl(d.ps)).join('')}<strong>${A.duo[0].v} goals together</strong></article>
 <article class="half"><div><h3>Best Trio${A.trio.length>1?', shared':''}</h3><p>Three teammates with the best points per game, from at least three games on the same side.</p></div>${A.trio.map(d=>ppl(d.ps)).join('')}<strong>${A.trio[0].v} points a game over ${A.trio[0].n} games</strong></article>`;
+
+$('pom').innerHTML=S.months.map((x,m)=>`<div><small>${M[m]}</small>${x.ps.length?`<div class="duo">${x.ps.map(i=>av(i,[64,46][x.ps.length-1]||34)).join('')}</div><strong>${and(x.ps.map(nm))}</strong><p>${x.v} points</p>`:`<span class="av" style="--s:64px">?</span><strong>Still open</strong>`}</div>`).join('');
+
+// Card as a picture. The review copy runs in a frame that blocks sharing and saving, so it only previews.
+const live=/(^|\.)awtyfootballclub\.com$|^localhost$|^127\.|\.ts\.net$/.test(location.hostname);let file=null;
+const pic=src=>new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=src});
+async function paint(i){const p=P[i],c=$('cv').getContext('2d'),F=(w,s)=>c.font=`${w} ${s}px Inter, sans-serif`;
+ const [crest,face]=await Promise.all([pic('crest.png'),p.pic?pic(`img/${i}.jpg`):null,document.fonts.load('800 60px Inter').catch(()=>0),document.fonts.load('500 30px Inter').catch(()=>0)]);
+ const T=(s,x,y,w,z,col,al='left')=>{F(w,z);c.fillStyle=col;c.textAlign=al;c.fillText(s,x,y)};
+ const fit=(s,w,z,max)=>{F(w,z);while(c.measureText(s).width>max&&z>20)F(w,--z);return z};
+ c.fillStyle='#051a10';c.fillRect(0,0,1080,1350);c.fillStyle='#015e3a';c.fillRect(0,0,1080,470);
+ c.strokeStyle='#ffffff30';c.lineWidth=4;c.beginPath();c.arc(540,470,210,Math.PI,0);c.stroke();
+ if(crest)c.drawImage(crest,900,44,117,165);
+ T('AFC 2026 season',64,100,700,38,'#fff');
+ c.save();c.beginPath();c.arc(174,318,110,0,7);c.closePath();c.fillStyle='#1a442e';c.fill();c.clip();
+ if(face)c.drawImage(face,64,208,220,220);else T(p.name.split(' ').map(w=>w[0]).join('').slice(0,2),174,346,700,80,'#fff','center');c.restore();
+ T(p.name,316,328,800,fit(p.name,800,92,700),'#fff');
+ T(`${P.filter(q=>q.rank===p.rank).length>1?'Joint ':''}${p.rank} of ${P.length} on points`,318,384,500,34,'#dcebe4');
+ [[p.gp,p.gp===1?'game':'games'],[p.pts,p.pts===1?'point':'points'],[Math.round(p.w/p.gp*100)+'%','won'],[p.g,p.g===1?'goal':'goals'],[p.a,p.a===1?'assist':'assists'],[p.run,p.run===1?'game in a row':'games in a row']].forEach(([n,t],k)=>{const x=64+k%3*330,y=600+(k/3|0)*165;T(n,x,y,800,92,'#F59E0B');T(t,x,y+44,500,32,'#c2dbd0')});
+ const won=Object.keys(titles).filter(k=>A[k].some(e=>(e.ps||[e.p]).includes(i))).map(k=>titles[k]),pm=p.monthly.filter(x=>x.a==='Player').map(x=>M[x.m].slice(0,3));
+ const g=p.top&&G[p.top.i],lines=[won.length&&won.join(', '),pm.length&&`Player of the Month: ${pm.join(', ')}`,g&&`Best game: ${[p.top.g&&pl(p.top.g,'goal'),p.top.a&&pl(p.top.a,'assist')].filter(Boolean).join(' and ')}, ${day(g.d)}`,p.partner&&p.partner.ps.length===1&&`Goal partner: ${P[p.partner.ps[0]].name}, ${pl(p.partner.v,'goal')} together`].filter(Boolean);
+ let y=890;lines.forEach((s,k)=>{const b=k===0&&won.length;F(b?700:500,34);const rows=[''];s.split(' ').forEach(w=>{const t=(rows.at(-1)+' '+w).trim();c.measureText(t).width>950?rows.push(w):rows[rows.length-1]=t});rows.forEach(r=>{T(r,64,y,b?700:500,34,b?'#F59E0B':'#fff');y+=46});y+=8});
+ const n=Math.ceil(p.log.length/2),sz=952/n;[...p.log].forEach((r,k)=>{const x=64+k%n*sz,yy=1160+(k/n|0)*sz;c.fillStyle={W:'#F59E0B',D:'#c2dbd0',L:'#2a6040'}[r]||'#0c2819';c.fillRect(x,yy,sz-5,sz-5);if(r!=='-')T(r,x+(sz-5)/2,yy+sz/2+5,700,20,r==='L'?'#fff':'#051a10','center')});
+ T('awtyfootballclub.com/season-2026',64,1310,500,30,'#8fb8a3');return y}
+$('share').onclick=async(e,i=me)=>{file=null;$('send').hidden=!live;$('send').disabled=true;$('dn').textContent=live?'':'Preview only. Sharing and saving work on the live site.';
+ await paint(i);$('dlg').showModal();if(!live)return;
+ $('cv').toBlob(b=>{file=new File([b],`afc-2026-${slug(P[i].name)}.png`,{type:'image/png'});let can=false;try{can=navigator.canShare&&navigator.canShare({files:[file]})}catch{}
+  $('send').textContent=can?'Share':'Save picture';$('send').dataset.can=can?1:'';$('send').disabled=false},'image/png')};
+$('send').onclick=async()=>{if(!file)return;if($('send').dataset.can){try{await navigator.share({files:[file]})}catch(e){if(e.name!=='AbortError')$('dn').textContent='Could not open sharing. Try again.'}return}
+ const a=document.createElement('a'),u=URL.createObjectURL(file);a.href=u;a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(u),5000)};
+$('shut').onclick=()=>$('dlg').close();
 
 // Points race
 let pin=null;
