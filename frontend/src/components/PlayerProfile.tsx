@@ -302,11 +302,10 @@ export default function PlayerProfile({ playerId, isOwnProfile, onBack, onPlayer
         ))}
       </div>
 
-      {/* How you compare. The server sends this ONLY for your own profile (or to
-          an admin) — its absence here is the gate working, not a missing field. */}
+      {/* How this player compares: spider or bars, on every profile. */}
       {percentiles && (
         <div className="mb-6">
-          <PercentileBars data={percentiles} />
+          <PercentileBars data={percentiles} name={isOwnProfile ? undefined : player.name.split(' ')[0]} />
         </div>
       )}
 

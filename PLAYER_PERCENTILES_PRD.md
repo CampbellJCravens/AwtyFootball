@@ -11,6 +11,15 @@ Render auto-deploying. **NOT browser-smoked** — the standing open risk.
 
 ---
 
+## Update 2026-12-25 (owner): spider graph, visible to everyone
+
+Two earlier decisions are reversed on the owner's instruction, after seeing a working mockup:
+- **Spider graph is the default view**, with the bars one tap away. It uses the same six measures and
+  numbers. Axis order is fixed so shapes are comparable between players. An unranked measure gets no
+  point, and fewer than three ranked measures falls back to bars.
+- **Every profile shows it to everyone.** Q4's own-profile gate is removed from the server. The
+  8-game minimum stays. The endpoint needs no sign-in, so these numbers are now as public as the other stats.
+
 ## Problem
 
 A player's profile shows totals and a handful of ranks. Neither answers the question people

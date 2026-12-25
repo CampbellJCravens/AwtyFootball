@@ -41,8 +41,7 @@ export interface BestGroup {
 
 
 // ── Player percentiles (PLAYER_PERCENTILES_PRD.md) ──
-// Present ONLY on your own profile (or to an admin). The server omits the field
-// entirely otherwise, so this type being null is the normal case.
+// Sent for every profile. Null only for a player outside the ranked set.
 export interface PercentileMetric {
   id: string;
   label: string;
@@ -76,7 +75,6 @@ export interface PlayerStatsResponse {
     goals: number;
     assists: number;
   };
-  // Null unless this is your own profile, or you are an admin.
   percentiles: PlayerPercentiles | null;
   percentileMinGames: number;
   ranks: {

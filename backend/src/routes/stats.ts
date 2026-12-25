@@ -276,26 +276,18 @@ router.get('/player/:id', async (req: AuthenticatedRequest, res: Response) => {
       legacyTotals.wins += rec.wins;
     }
 
-    /*
-     * Percentile bars, OWN PROFILE ONLY (owner 2026-08-17), admins excepted.
-     * The gate is enforced HERE and not merely hidden in the UI: a client-side
-     * gate would still ship every player's percentiles to every browser.
-     */
-    const maySeePercentiles =
-      !!req.user && (req.user.playerId === player.id || req.user.role === 'admin');
-    const percentiles = maySeePercentiles
-      ? computePercentiles(
-          allGames.map(g => ({
-            createdAt: g.createdAt, field: g.field, teamAssignments: g.teamAssignments,
-            // Without this the Defence bar silently keeps the naive whole-game
-            // total: teamChanges is optional on PercentileGame and this call
-            // site maps fields explicitly, so omitting it fails silently.
-            teamChanges: g.teamChanges,
-            goals: g.goals, sportsmanship: g.sportsmanship, fouls: g.fouls,
-          })),
-          allPlayers.map(p => ({ id: p.id, name: p.name })),
-        ).get(player.id) ?? null
-      : null;
+    // Shown on every profile since 2026-12-25 (owner). Until then it was own profile only.
+    const percentiles = computePercentiles(
+      allGames.map(g => ({
+        createdAt: g.createdAt, field: g.field, teamAssignments: g.teamAssignments,
+        // Without this the Defence bar silently keeps the naive whole-game
+        // total: teamChanges is optional on PercentileGame and this call
+        // site maps fields explicitly, so omitting it fails silently.
+        teamChanges: g.teamChanges,
+        goals: g.goals, sportsmanship: g.sportsmanship, fouls: g.fouls,
+      })),
+      allPlayers.map(p => ({ id: p.id, name: p.name })),
+    ).get(player.id) ?? null;
 
     res.json({
       player: {

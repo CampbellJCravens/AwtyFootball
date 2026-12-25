@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { PlayerPercentiles } from '../api/stats';
+import PercentileSpider from './PercentileSpider';
+import { ordinal, formatMetric } from '../utils/percentiles';
 
 /**
  * Where this player sits against everyone with enough games.
  *
- * Own profile only (plus admins) — the server decides that and omits the block
- * entirely otherwise, so this component never receives another player's numbers.
+ * Spider by default, bars one tap away. Shown on every profile since 2026-12-25;
+ * `name` is set when the reader is looking at someone else's.
  *
  * Design notes worth keeping:
  * - ONE accent for every bar, never red-for-low. Position already encodes
@@ -18,14 +20,6 @@ import { PlayerPercentiles } from '../api/stats';
  * - The 50% tick is the cohort median by construction — on a percentile scale
  *   the median IS the 50th — so it is an honest reference line, not decoration.
  */
-
-const ordinal = (n: number) => {
-  const s = ['th', 'st', 'nd', 'rd'];
-  const v = n % 100;
-  return `${n}${s[(v - 20) % 10] || s[v] || s[0]}`;
-};
-
-const fmt = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(2));
 
 function Bar({ percentile }: { percentile: number }) {
   return (
@@ -40,24 +34,29 @@ function Bar({ percentile }: { percentile: number }) {
   );
 }
 
-export default function PercentileBars({ data }: { data: PlayerPercentiles }) {
-  const [open, setOpen] = useState(false);
+export default function PercentileBars({ data, name }: { data: PlayerPercentiles; name?: string }) {
+  const [open, setOpen] = useState(true);
+  const [view, setView] = useState<'spider' | 'bars'>('spider');
   if (!data) return null;
+  const title = name ? `How ${name} compares` : 'How you compare';
 
   if (!data.qualified) {
     const most = Math.max(0, ...data.metrics.map(m => m.games));
     return (
       <div className="border border-border rounded-xl bg-surface/40 p-3">
-        <h3 className="text-sm font-bold text-text-primary">How you compare</h3>
+        <h3 className="text-sm font-bold text-text-primary">{title}</h3>
         <p className="text-[11px] text-text-tertiary mt-1 leading-relaxed">
           Unlocks at {data.minGames} games — enough for the numbers to mean something.
-          {most > 0 && ` You're at ${most}.`}
+          {most > 0 && ` ${name ? `${name} is` : "You're"} at ${most}.`}
         </p>
       </div>
     );
   }
 
   const ranked = data.metrics.filter(m => m.qualified).length;
+  // Two points make a line, not a shape.
+  const canSpider = ranked >= 3;
+  const showSpider = canSpider && view === 'spider';
 
   return (
     <div className="border border-border rounded-xl bg-surface/40 overflow-hidden">
@@ -67,7 +66,7 @@ export default function PercentileBars({ data }: { data: PlayerPercentiles }) {
         aria-expanded={open}
       >
         <div className="min-w-0">
-          <h3 className="text-sm font-bold text-text-primary">How you compare</h3>
+          <h3 className="text-sm font-bold text-text-primary">{title}</h3>
           <p className="text-[11px] text-text-tertiary mt-0.5">
             {ranked} of {data.metrics.length} ranked · against everyone with {data.minGames}+ games
           </p>
@@ -82,6 +81,24 @@ export default function PercentileBars({ data }: { data: PlayerPercentiles }) {
 
       {open && (
       <div className="px-3 pb-3">
+      {canSpider && (
+        <div className="flex justify-end mb-2">
+          <div className="inline-flex rounded-lg border border-border overflow-hidden text-xs">
+            {(['spider', 'bars'] as const).map(v => (
+              <button
+                key={v}
+                className={`px-4 py-2 font-semibold transition-colors ${view === v ? 'bg-gold text-text-on-accent' : 'bg-surface text-text-secondary hover:bg-surface-hover'}`}
+                aria-pressed={view === v}
+                onClick={() => setView(v)}
+              >
+                {v === 'spider' ? 'Spider' : 'Bars'}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+      {showSpider ? <PercentileSpider key={data.playerId} data={data} /> : (
+      <>
       <p className="text-[11px] text-text-tertiary mb-3">The line on each bar is the club median.</p>
       <div className="space-y-3">
         {data.metrics.map(m => (
@@ -106,8 +123,8 @@ export default function PercentileBars({ data }: { data: PlayerPercentiles }) {
             <p className="text-[10px] text-text-tertiary mt-1">
               {m.qualified ? (
                 <>
-                  {fmt(m.value!)} {m.unit}
-                  {m.cohortMedian !== null && <> · median {fmt(m.cohortMedian)}</>}
+                  {formatMetric(m, m.value!)} {m.unit}
+                  {m.cohortMedian !== null && <> · median {formatMetric(m, m.cohortMedian)}</>}
                   {' · vs '}{m.cohortSize} player{m.cohortSize === 1 ? '' : 's'}
                 </>
               ) : (
@@ -117,6 +134,8 @@ export default function PercentileBars({ data }: { data: PlayerPercentiles }) {
           </div>
         ))}
       </div>
+      </>
+      )}
       </div>
       )}
     </div>
