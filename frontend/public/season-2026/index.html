@@ -93,7 +93,7 @@ dl{margin:0}dl div{display:grid;grid-template-columns:8.5em 1fr;gap:12px;padding
 #tip{min-height:52px;color:var(--soft)}#tip b{color:#fff}
 #podh{font-size:24px;margin-top:36px;text-align:center}
 #pod{position:relative;overflow:hidden;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:6px;max-width:640px;min-height:390px;margin:0 auto;padding-top:24px;border-bottom:3px solid var(--line)}
-.st{display:grid;justify-items:center;text-align:center}.st:nth-child(1){order:2}.st:nth-child(2){order:1}.st:nth-child(3){order:3}
+.st{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}.st:nth-child(1){order:2}.st:nth-child(2){order:1}.st:nth-child(3){order:3}
 .st .on{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.st .on>span{display:grid;justify-items:center;gap:6px}.st strong{line-height:1.2;font-size:clamp(15px,2.6vw,20px)}
 .st p{color:var(--soft);font-size:15px;margin-bottom:10px}
 .st>b{width:100%;height:var(--h);display:grid;place-items:center;border-radius:8px 8px 0 0;font-size:clamp(40px,8vw,64px);line-height:1;font-weight:800;background:var(--raised)}
@@ -105,20 +105,21 @@ dl{margin:0}dl div{display:grid;grid-template-columns:8.5em 1fr;gap:12px;padding
 #note{text-align:center;font-weight:700;margin-top:14px}#pod.wait+#note{opacity:0}#pod.go+#note{animation:show .5s 6.5s both}
 .duel{position:relative;display:inline-block;line-height:0}.duel>span{display:block}.duel .slip{position:absolute;inset:0;opacity:0}.pts{display:grid}.pts>p{grid-area:1/1}.pts .was{opacity:0}
 #pod.go .slip{animation:slip 3.6s 4.9s linear both}#pod.go .hold{animation:hold 3.6s 4.9s ease-in-out both}#pod.go .was{animation:gone .3s 5.5s both}#pod.go .is{animation:show .3s 5.6s both}#pod.go .tie>b{animation:thud .4s 5.45s}#pod.go:has(.tie)+#note{animation-delay:8.5s}
-.face{position:relative;display:inline-block;line-height:0}.boot{position:absolute;right:-9px;bottom:-5px;width:50px;filter:drop-shadow(0 2px 3px #000a)}
+.cup{display:flex;justify-content:center;width:100%;margin-bottom:10px}.boot{position:relative;flex:none;width:236px;aspect-ratio:1134/950;container-type:inline-size;filter:drop-shadow(0 0 18px #f59e0b73)}.boot img{display:block;width:100%}
+.boot span{position:absolute;left:23.81%;top:82.0%;width:41.45%;height:12.42%;display:grid;place-items:center;white-space:nowrap;font-weight:800;line-height:1;color:#3a2300;text-shadow:0 1px 0 #ffe39a}
 #pod.go .boot{animation:boot .6s var(--bt,3.6s) cubic-bezier(.3,1.6,.5,1) both}#pod.go:has(.swap){--bt:7.2s}#pod.go:has(.tie){--bt:8.8s}
-@keyframes boot{from{opacity:0;transform:scale(0) rotate(-120deg)}}
-@keyframes slip{0%{opacity:0;transform:translate(28px,-330px) scale(.72);animation-timing-function:ease-in}1%{opacity:1}17%{transform:translate(28px,0) scale(.72)}34%{transform:translate(28px,0) scale(.72)}42%{transform:translate(29px,0) scale(.72) rotate(16deg)}50%{transform:translate(28px,0) scale(.72) rotate(-12deg)}60%{transform:translate(33px,2px) scale(.72) rotate(34deg)}66%{transform:translate(31px,1px) scale(.72) rotate(22deg);animation-timing-function:ease-in}99%{opacity:1}100%{opacity:0;transform:translate(90px,330px) scale(.72) rotate(300deg)}}
+@keyframes boot{from{opacity:0;transform:translateY(-60px) scale(.3)}}
+@keyframes slip{0%{opacity:0;transform:translate(28px,-480px) scale(.72);animation-timing-function:ease-in}1%{opacity:1}17%{transform:translate(28px,0) scale(.72)}34%{transform:translate(28px,0) scale(.72)}42%{transform:translate(29px,0) scale(.72) rotate(16deg)}50%{transform:translate(28px,0) scale(.72) rotate(-12deg)}60%{transform:translate(33px,2px) scale(.72) rotate(34deg)}66%{transform:translate(31px,1px) scale(.72) rotate(22deg);animation-timing-function:ease-in}99%{opacity:1}100%{opacity:0;transform:translate(90px,330px) scale(.72) rotate(300deg)}}
 @keyframes hold{0%,16%{transform:none}21%{transform:translate(-30px) scale(.72) rotate(-18deg)}30%{transform:translate(-26px) scale(.72) rotate(6deg)}36%,72%{transform:translate(-27px) scale(.72)}88%{transform:scale(1.08)}100%{transform:none}}
 @keyframes gone{from{opacity:1}to{opacity:0}}
-@keyframes drop{0%{opacity:0;transform:translateY(-330px)}1%{opacity:1}100%{opacity:1}}
+@keyframes drop{0%{opacity:0;transform:translateY(-480px)}1%{opacity:1}100%{opacity:1}}
 @keyframes tumble{0%{opacity:1}20%{opacity:1;transform:translate(14px,8px) rotate(18deg)}99%{opacity:1}100%{opacity:0;transform:translate(170px,330px) rotate(240deg)}}
 @keyframes thud{30%{transform:translateY(12px)}60%{transform:translateY(-3px)}}
 @keyframes show{from{opacity:0}}
 #again[hidden]{display:none}#again:not([hidden]){display:block}#again{margin:14px auto 0;min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:10px;background:none;color:var(--soft)}
 @keyframes rise{from{transform:translateY(105%)}}
 @keyframes hop{0%,60%,100%{transform:none}30%{transform:translateY(-20px)}80%{transform:translateY(-6px)}}
-@keyframes fall{0%{opacity:1}85%{opacity:1}100%{opacity:0;transform:translate(var(--x),410px) rotate(var(--r))}}
+@keyframes fall{0%{opacity:1}85%{opacity:1}100%{opacity:0;transform:translate(var(--x),600px) rotate(var(--r))}}
 details{margin-top:18px}summary{cursor:pointer;min-height:44px;font-weight:600;color:var(--gold)}
 .scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:15px}
 th,td{text-align:right;padding:8px 9px;border-bottom:1px solid #1e4a30;white-space:nowrap}th{color:var(--dim);font-weight:500}
@@ -330,7 +331,7 @@ $('tab').innerHTML=P.map((p,i)=>`<tr><td>${nm(i)}</td><td><b>${p.pts}</b></td><t
 
 // Podium: third, second, then first
 {const el=$('pod'),n=G.length-1;
- const boot='<svg class="boot" viewBox="0 0 72 40" aria-hidden="true"><path d="M5 8C4 5 7 3 10 5c5 4 11 4 16 1 2-1 4 0 5 1 5 6 12 9 21 11 9 1 16 4 17 9 0 3-2 4-5 4H12c-5 0-7-3-7-7 0-6 1-10 0-16Z" fill="#FFC53D" stroke="#5c3700" stroke-width="2.4" stroke-linejoin="round"/><path d="M14 27c8 0 15-5 19-14l5 3c-4 7-9 11-16 11ZM26 27c6-1 11-4 14-9l5 2c-3 4-6 6-11 7Z" fill="#fff3cf"/><path d="M31 8l5-3M36 12l5-3M42 15l4-4" stroke="#5c3700" stroke-width="2.4" stroke-linecap="round"/><path d="M9 32h7l-2 6h-3zM20 32h7l-2 6h-3zM43 32h7l-2 6h-3zM55 32h7l-2 6h-3z" fill="#5c3700"/></svg>',face=(i,z)=>P[i].rank===1?`<span class="face">${av(i,z)}${boot}</span>`:av(i,z);
+ const cup=i=>`<div class="cup" aria-hidden="true"><div class="boot"><img src="boot.webp" alt=""><span style="font-size:${Math.min(7.6,78/P[i].name.length)}cqw">${nm(i)}</span></div></div>`;
  // Last game of the year only: whoever held third alone gets knocked off by whoever holds it alone now
  const was=P.map((p,i)=>i).filter(i=>P.filter(q=>q.race[n-1]>P[i].race[n-1]).length===2),now=P.map((p,i)=>i).filter(i=>P[i].rank===3);
  const swap=G[n].d==='2026-12-26'&&was.length===1&&now.length===1&&P[was[0]].rank>3;
@@ -342,7 +343,7 @@ $('tab').innerHTML=P.map((p,i)=>`<tr><td>${nm(i)}</td><td><b>${p.pts}</b></td><t
    return `<div class="st swap" style="--h:75px;--d:0s"><div class="on">${still?'':one(was[0],'old',P[was[0]].race[n-1])}${one(now[0],'new',P[now[0]].pts)}</div><b>3</b></div>`}
   if(k===3&&tie){const h=was[0];
    return `<div class="st tie" style="--h:75px;--d:0s"><div class="on"><span><span class="duel"><span class="hold">${av(h,76)}</span>${still?'':`<span class="slip" aria-hidden="true">${av(other,76)}</span>`}</span><strong>${nm(h)}</strong></span></div><div class="pts">${still?'':`<p class="was" aria-hidden="true">${P[h].race[n-1]} points</p>`}<p class="is">${P[h].pts} points</p></div><b>3</b></div>`}
-  return l.length?`<div class="st" style="--h:${[170,115,75][k-1]}px;--d:${[1.9,.9,0][k-1]}s"><div class="on">${l.map(i=>`<span>${face(i,z)}<strong>${nm(i)}</strong></span>`).join('')}</div><p>${P[l[0]].pts} points</p><b>${k}</b></div>`:'<div class="st"></div>'}).join('');
+  return l.length?`<div class="st" style="--h:${[170,115,75][k-1]}px;--d:${[1.9,.9,0][k-1]}s">${k===1?cup(l[0]):''}<div class="on">${l.map(i=>`<span>${av(i,z)}<strong>${nm(i)}</strong></span>`).join('')}</div><p>${P[l[0]].pts} points</p><b>${k}</b></div>`:'<div class="st"></div>'}).join('');
  if(!still){const R=(a,b)=>a+Math.random()*(b-a);
   el.insertAdjacentHTML('beforeend',Array.from({length:48},(_,k)=>`<i style="left:${R(0,98)}%;background:${['var(--gold)','#fff','#5f9c7e'][k%3]};--d:${R(2.6,3.9)}s;--t:${R(1.8,3)}s;--x:${R(-50,50)}px;--r:${R(200,900)}deg"></i>`).join(''));
   const go=()=>{el.classList.remove('wait','go');void el.offsetWidth;el.classList.add('go')};
