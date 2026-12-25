@@ -91,6 +91,19 @@ dl{margin:0}dl div{display:grid;grid-template-columns:8.5em 1fr;gap:12px;padding
 #race{display:block;width:100%;height:440px;touch-action:pan-y}
 #race text{font:500 13px Inter,sans-serif;fill:var(--soft)}
 #tip{min-height:52px;color:var(--soft)}#tip b{color:#fff}
+#podh{font-size:24px;margin-top:36px;text-align:center}
+#pod{position:relative;overflow:hidden;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:6px;max-width:640px;min-height:390px;margin:0 auto;padding-top:24px;border-bottom:3px solid var(--line)}
+.st{display:grid;justify-items:center;text-align:center}.st:nth-child(1){order:2}.st:nth-child(2){order:1}.st:nth-child(3){order:3}
+.st .on{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.st .on>span{display:grid;justify-items:center;gap:6px}.st strong{line-height:1.2;font-size:clamp(15px,2.6vw,20px)}
+.st p{color:var(--soft);font-size:15px;margin-bottom:10px}
+.st>b{width:100%;height:var(--h);display:grid;place-items:center;border-radius:8px 8px 0 0;font-size:clamp(40px,8vw,64px);line-height:1;font-weight:800;background:var(--raised)}
+.st:nth-child(1)>b{background:var(--gold);color:var(--base)}.st:nth-child(2)>b{background:var(--soft);color:var(--base)}
+#pod.wait .st{transform:translateY(105%)}#pod.go .st{animation:rise .8s var(--d) cubic-bezier(.2,.8,.3,1) both}#pod.go .on{animation:hop .55s calc(var(--d) + .7s) ease-out}
+#pod>i{position:absolute;top:-16px;width:8px;height:14px;opacity:0;pointer-events:none}#pod.go>i{animation:fall var(--t) var(--d) linear}
+#again[hidden]{display:none}#again:not([hidden]){display:block}#again{margin:14px auto 0;min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:10px;background:none;color:var(--soft)}
+@keyframes rise{from{transform:translateY(105%)}}
+@keyframes hop{0%,60%,100%{transform:none}30%{transform:translateY(-20px)}80%{transform:translateY(-6px)}}
+@keyframes fall{0%{opacity:1}85%{opacity:1}100%{opacity:0;transform:translate(var(--x),410px) rotate(var(--r))}}
 details{margin-top:18px}summary{cursor:pointer;min-height:44px;font-weight:600;color:var(--gold)}
 .scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:15px}
 th,td{text-align:right;padding:8px 9px;border-bottom:1px solid #1e4a30;white-space:nowrap}th{color:var(--dim);font-weight:500}
@@ -144,6 +157,7 @@ th:first-child,td:first-child{text-align:left}
   <p class="lede">Three points for a win, one for a draw. Manny and Lammy swapped the lead all summer until Lammy went clear on 15 August. Your chosen player is drawn in white.</p>
   <svg id="race" role="img" aria-label="Line chart of cumulative points for the top eight players and the chosen player. Full standings in the table below."></svg>
   <p id="tip"></p>
+  <h3 id="podh">The podium</h3><div id="pod"></div><button id="again" hidden>Play it again</button>
   <details><summary>Full standings</summary><div class="scroll"><table><thead><tr><th>Player</th><th>Pts</th><th>GP</th><th>W</th><th>D</th><th>L</th><th>G</th><th>A</th></tr></thead><tbody id="tab"></tbody></table></div></details>
 </section>
 
@@ -298,6 +312,16 @@ function draw(){const el=$('race'),W=el.clientWidth;if(!W)return;const H=440,L=3
 $('race').onpointermove=$('race').onpointerdown=e=>{const r=$('race').getBoundingClientRect();pin=Math.max(0,Math.min(G.length-1,Math.round((e.clientX-r.left-30)/(r.width-172)*(G.length-1))));draw()};
 $('race').onpointerleave=e=>{if(e.pointerType==='mouse'){pin=null;draw()}};
 $('tab').innerHTML=P.map((p,i)=>`<tr><td>${nm(i)}</td><td><b>${p.pts}</b></td><td>${p.gp}</td><td>${p.w}</td><td>${p.d}</td><td>${p.l}</td><td>${p.g}</td><td>${p.a}</td></tr>`).join('');
+
+// Podium: third, second, then first
+{const el=$('pod');
+ el.innerHTML=[1,2,3].map(k=>{const l=P.map((p,i)=>i).filter(i=>P[i].rank===k),z=l.length>1?56:[104,84,76][k-1];
+  return l.length?`<div class="st" style="--h:${[170,115,75][k-1]}px;--d:${[1.9,.9,0][k-1]}s"><div class="on">${l.map(i=>`<span>${av(i,z)}<strong>${nm(i)}</strong></span>`).join('')}</div><p>${P[l[0]].pts} points</p><b>${k}</b></div>`:'<div class="st"></div>'}).join('');
+ if(!still){const R=(a,b)=>a+Math.random()*(b-a);
+  el.insertAdjacentHTML('beforeend',Array.from({length:48},(_,k)=>`<i style="left:${R(0,98)}%;background:${['var(--gold)','#fff','#5f9c7e'][k%3]};--d:${R(2.6,3.9)}s;--t:${R(1.8,3)}s;--x:${R(-50,50)}px;--r:${R(200,900)}deg"></i>`).join(''));
+  const go=()=>{el.classList.remove('wait','go');void el.offsetWidth;el.classList.add('go')};
+  el.classList.add('wait');$('again').hidden=false;$('again').onclick=go;
+  const io=new IntersectionObserver(e=>{if(e.some(x=>x.isIntersecting)){io.disconnect();go()}},{threshold:.5});io.observe(el)}}
 
 // Key games
 let cur,at,timer;
