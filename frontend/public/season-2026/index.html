@@ -103,13 +103,13 @@ dl{margin:0}dl div{display:grid;grid-template-columns:8.5em 1fr;gap:12px;padding
 #pod .swap .on{display:grid;justify-items:center}.swap .on>span{grid-area:1/1;align-self:end}.swap .old{opacity:0}
 #pod.go .new{animation:drop .6s 4.9s ease-in both}#pod.go .old{animation:tumble 1.2s 5.4s ease-in both}#pod.go .swap>b{animation:thud .4s 5.45s}
 #note{text-align:center;font-weight:700;margin-top:14px}#pod.wait+#note{opacity:0}#pod.go+#note{animation:show .5s 6.5s both}
-#pod .tie .on{display:grid;justify-items:center;gap:6px}#pod .tie .two{display:flex;gap:0}.two>span{display:block;line-height:0}.two>span+span{margin-left:-6px}
-.lbl{display:grid;justify-items:center}#pod .lbl>span{grid-area:1/1;display:block}.lbl .was{opacity:0}
-#pod.go .two .new{animation:drop .6s 4.9s ease-in both}#pod.go .hang{animation:hang 2s 5.4s ease-out both;transform-origin:50% 100%}#pod.go .was{animation:gone .3s 5.4s both}#pod.go .is{animation:show .4s 7s both}#pod.go .tie>b{animation:thud .4s 5.45s}#pod.go:has(.tie)+#note{animation-delay:7.6s}
-.face{position:relative;display:inline-block;line-height:0}.boot{position:absolute;right:-9px;bottom:-5px;width:50px;filter:drop-shadow(0 2px 3px #000a)}.two .boot{width:34px;right:auto;left:-6px}.two .hang .boot{left:auto;right:-6px}@media(max-width:520px){#pod{--k:.45}.two .av{--s:48px!important}}
-#pod.go .boot{animation:boot .6s var(--bt,3.6s) cubic-bezier(.3,1.6,.5,1) both}#pod.go:has(.swap){--bt:7.2s}#pod.go:has(.tie){--bt:8.2s}
+.duel{position:relative;display:inline-block;line-height:0}.duel>span{display:block}.duel .slip{position:absolute;inset:0;opacity:0}.pts{display:grid}.pts>p{grid-area:1/1}.pts .was{opacity:0}
+#pod.go .slip{animation:slip 3.6s 4.9s linear both}#pod.go .hold{animation:hold 3.6s 4.9s ease-in-out both}#pod.go .was{animation:gone .3s 5.5s both}#pod.go .is{animation:show .3s 5.6s both}#pod.go .tie>b{animation:thud .4s 5.45s}#pod.go:has(.tie)+#note{animation-delay:8.5s}
+.face{position:relative;display:inline-block;line-height:0}.boot{position:absolute;right:-9px;bottom:-5px;width:50px;filter:drop-shadow(0 2px 3px #000a)}
+#pod.go .boot{animation:boot .6s var(--bt,3.6s) cubic-bezier(.3,1.6,.5,1) both}#pod.go:has(.swap){--bt:7.2s}#pod.go:has(.tie){--bt:8.8s}
 @keyframes boot{from{opacity:0;transform:scale(0) rotate(-120deg)}}
-@keyframes hang{0%{transform:translateX(-26px)}14%{transform:translate(calc(16px*var(--k,1)),calc(3px*var(--k,1))) rotate(calc(38deg*var(--k,1)))}30%{transform:translate(calc(12px*var(--k,1)),calc(1px*var(--k,1))) rotate(calc(20deg*var(--k,1)))}46%{transform:translate(calc(18px*var(--k,1)),calc(5px*var(--k,1))) rotate(calc(46deg*var(--k,1)))}66%{transform:translate(calc(6px*var(--k,1)),0) rotate(calc(12deg*var(--k,1)))}82%{transform:rotate(-7deg)}100%{transform:none}}
+@keyframes slip{0%{opacity:0;transform:translate(28px,-330px) scale(.72);animation-timing-function:ease-in}1%{opacity:1}17%{transform:translate(28px,0) scale(.72)}34%{transform:translate(28px,0) scale(.72)}42%{transform:translate(29px,0) scale(.72) rotate(16deg)}50%{transform:translate(28px,0) scale(.72) rotate(-12deg)}60%{transform:translate(33px,2px) scale(.72) rotate(34deg)}66%{transform:translate(31px,1px) scale(.72) rotate(22deg);animation-timing-function:ease-in}99%{opacity:1}100%{opacity:0;transform:translate(90px,330px) scale(.72) rotate(300deg)}}
+@keyframes hold{0%,16%{transform:none}21%{transform:translate(-30px) scale(.72) rotate(-18deg)}30%{transform:translate(-26px) scale(.72) rotate(6deg)}36%,72%{transform:translate(-27px) scale(.72)}88%{transform:scale(1.08)}100%{transform:none}}
 @keyframes gone{from{opacity:1}to{opacity:0}}
 @keyframes drop{0%{opacity:0;transform:translateY(-330px)}1%{opacity:1}100%{opacity:1}}
 @keyframes tumble{0%{opacity:1}20%{opacity:1;transform:translate(14px,8px) rotate(18deg)}99%{opacity:1}100%{opacity:0;transform:translate(170px,330px) rotate(240deg)}}
@@ -330,18 +330,18 @@ $('tab').innerHTML=P.map((p,i)=>`<tr><td>${nm(i)}</td><td><b>${p.pts}</b></td><t
 
 // Podium: third, second, then first
 {const el=$('pod'),n=G.length-1;
- const boot='<svg class="boot" viewBox="0 0 72 40" aria-hidden="true"><path d="M5 8C4 5 7 3 10 5c5 4 11 4 16 1 2-1 4 0 5 1 5 6 12 9 21 11 9 1 16 4 17 9 0 3-2 4-5 4H12c-5 0-7-3-7-7 0-6 1-10 0-16Z" fill="#FFC53D" stroke="#5c3700" stroke-width="2.4" stroke-linejoin="round"/><path d="M14 27c8 0 15-5 19-14l5 3c-4 7-9 11-16 11ZM26 27c6-1 11-4 14-9l5 2c-3 4-6 6-11 7Z" fill="#fff3cf"/><path d="M31 8l5-3M36 12l5-3M42 15l4-4" stroke="#5c3700" stroke-width="2.4" stroke-linecap="round"/><path d="M9 32h7l-2 6h-3zM20 32h7l-2 6h-3zM43 32h7l-2 6h-3zM55 32h7l-2 6h-3z" fill="#5c3700"/></svg>',face=(i,z)=>`<span class="face">${av(i,z)}${boot}</span>`;
+ const boot='<svg class="boot" viewBox="0 0 72 40" aria-hidden="true"><path d="M5 8C4 5 7 3 10 5c5 4 11 4 16 1 2-1 4 0 5 1 5 6 12 9 21 11 9 1 16 4 17 9 0 3-2 4-5 4H12c-5 0-7-3-7-7 0-6 1-10 0-16Z" fill="#FFC53D" stroke="#5c3700" stroke-width="2.4" stroke-linejoin="round"/><path d="M14 27c8 0 15-5 19-14l5 3c-4 7-9 11-16 11ZM26 27c6-1 11-4 14-9l5 2c-3 4-6 6-11 7Z" fill="#fff3cf"/><path d="M31 8l5-3M36 12l5-3M42 15l4-4" stroke="#5c3700" stroke-width="2.4" stroke-linecap="round"/><path d="M9 32h7l-2 6h-3zM20 32h7l-2 6h-3zM43 32h7l-2 6h-3zM55 32h7l-2 6h-3z" fill="#5c3700"/></svg>',face=(i,z)=>P[i].rank===1?`<span class="face">${av(i,z)}${boot}</span>`:av(i,z);
  // Last game of the year only: whoever held third alone gets knocked off by whoever holds it alone now
  const was=P.map((p,i)=>i).filter(i=>P.filter(q=>q.race[n-1]>P[i].race[n-1]).length===2),now=P.map((p,i)=>i).filter(i=>P[i].rank===3);
  const swap=G[n].d==='2026-12-26'&&was.length===1&&now.length===1&&P[was[0]].rank>3;
- const tie=G[n].d==='2026-12-26'&&was.length===1&&now.length===2&&now.includes(was[0]),other=now.find(i=>i!==was[0]);
- if(tie){$('note').hidden=false;$('note').textContent=`${P[other].name} caught ${P[was[0]].name} in the last game of the year. Neither one is moving.`}
+ const tie=G[n].d==='2026-12-26'&&was.length===1&&now.length===2&&now.includes(was[0])&&P[now.find(i=>i!==was[0])].gp>P[was[0]].gp,other=now.find(i=>i!==was[0]);
+ if(tie){$('note').hidden=false;$('note').textContent=`${P[other].name} drew level on ${P[other].pts} points, then slipped. ${P[was[0]].name} keeps third with fewer games played.`}
  if(swap){$('note').hidden=false;$('note').textContent=`${P[now[0]].name} took third from ${P[was[0]].name} in the last game of the year.`}
  el.innerHTML=[1,2,3].map(k=>{const l=P.map((p,i)=>i).filter(i=>P[i].rank===k),z=l.length>1?56:[104,84,76][k-1];
-  if(k===3&&swap){const one=(i,c,v)=>`<span class="${c}"${c==='old'?' aria-hidden="true"':''}>${c==='old'?av(i,z):face(i,z)}<strong>${nm(i)}</strong><p>${v} points</p></span>`;
+  if(k===3&&swap){const one=(i,c,v)=>`<span class="${c}"${c==='old'?' aria-hidden="true"':''}>${av(i,z)}<strong>${nm(i)}</strong><p>${v} points</p></span>`;
    return `<div class="st swap" style="--h:75px;--d:0s"><div class="on">${still?'':one(was[0],'old',P[was[0]].race[n-1])}${one(now[0],'new',P[now[0]].pts)}</div><b>3</b></div>`}
   if(k===3&&tie){const h=was[0];
-   return `<div class="st tie" style="--h:75px;--d:0s"><div class="on"><div class="two"><span class="new">${face(other,58)}</span><span class="hang">${face(h,58)}</span></div><div class="lbl">${still?'':`<span class="was" aria-hidden="true"><strong>${nm(h)}</strong><p>${P[h].race[n-1]} points</p></span>`}<span class="is"><strong>${nm(other)} and ${nm(h)}</strong><p>${P[h].pts} points each</p></span></div></div><b>3</b></div>`}
+   return `<div class="st tie" style="--h:75px;--d:0s"><div class="on"><span><span class="duel"><span class="hold">${av(h,76)}</span>${still?'':`<span class="slip" aria-hidden="true">${av(other,76)}</span>`}</span><strong>${nm(h)}</strong></span></div><div class="pts">${still?'':`<p class="was" aria-hidden="true">${P[h].race[n-1]} points</p>`}<p class="is">${P[h].pts} points</p></div><b>3</b></div>`}
   return l.length?`<div class="st" style="--h:${[170,115,75][k-1]}px;--d:${[1.9,.9,0][k-1]}s"><div class="on">${l.map(i=>`<span>${face(i,z)}<strong>${nm(i)}</strong></span>`).join('')}</div><p>${P[l[0]].pts} points</p><b>${k}</b></div>`:'<div class="st"></div>'}).join('');
  if(!still){const R=(a,b)=>a+Math.random()*(b-a);
   el.insertAdjacentHTML('beforeend',Array.from({length:48},(_,k)=>`<i style="left:${R(0,98)}%;background:${['var(--gold)','#fff','#5f9c7e'][k%3]};--d:${R(2.6,3.9)}s;--t:${R(1.8,3)}s;--x:${R(-50,50)}px;--r:${R(200,900)}deg"></i>`).join(''));
