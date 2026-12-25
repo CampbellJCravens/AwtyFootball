@@ -66,6 +66,7 @@ select{display:block;width:100%;min-height:50px;margin-top:6px;padding:0 14px;bo
 #cv{display:block;margin:auto;max-width:100%;max-height:calc(100dvh - 170px);border-radius:10px}#dn{color:var(--soft);font-size:15px;margin-block:10px}#dlg .ctl{margin:0}
 #pomh{font-size:24px;margin-top:40px}#pomh+.lede{margin-bottom:16px}
 #pom{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:22px 12px}#pom>div{display:grid;justify-items:center;align-content:start;gap:6px;text-align:center}#pom small{color:var(--gold);font-size:14px;font-weight:600}#pom p{font-size:14px;color:var(--soft)}#pom strong{line-height:1.25;font-size:15px}#pom .duo{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:3px;min-height:64px}
+#thanks{text-align:center}#thanks img{display:block;width:96px;margin-bottom:20px}#thanks p{max-width:54ch;margin-inline:auto;font-size:18px;text-wrap:balance}
 #card{background:var(--base);border-radius:18px;padding:clamp(18px,3vw,34px);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,48px)}
 .who{display:flex;gap:18px;align-items:center;margin-bottom:20px}
 .who h3{font-size:clamp(26px,4vw,36px);font-weight:800;line-height:1.05}.who p{color:var(--soft)}
@@ -155,6 +156,8 @@ th:first-child,td:first-child{text-align:left}
 </section>
 
 <section class="alt"><h2>Banter corner</h2><p class="lede">With love.</p><div class="ban" id="ban"></div></section>
+
+<section class="pitch" id="thanks"><img src="crest.png" alt=""><h2>Thank you for a fun 2026</h2><p>Thanks to everyone who made this year what it was. We wish you and your families good health and prosperity, and we look forward to a great 2027.</p></section>
 
 <dialog id="dlg" aria-label="Your season card"><canvas id="cv" width="1080" height="1350" role="img" aria-label="Season card picture"></canvas><p id="dn"></p><div class="ctl"><button class="btn" id="send">Share</button><button class="btn ghost" id="shut">Close</button></div></dialog>
 
