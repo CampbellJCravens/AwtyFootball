@@ -119,11 +119,7 @@ const KEY_GAMES = [
       goals: g.goals.map(x => ({ t: x.team === 'color' ? 'c' : 'w', s: who(x.scorerId), a: x.assisterId ? who(x.assisterId) ?? -1 : null, v: goalValue(x), og: x.ownGoal ? 1 : 0, gg: x.goldenGoal ? 1 : 0, h2: ht ? +(x.timestamp > ht) : null })),
     };
   });
-  const have = new Set(all.map(g => day(g.createdAt)));
-  const extra = [
-    ...all.filter(g => g.field === 'cancelled').map(g => ({ d: day(g.createdAt), off: 1 })),
-    ...rows('fieldStat').filter(f => f.year === YEAR && f.played === 'yes' && !have.has(day(f.date))).map(f => ({ d: day(f.date), noscore: 1, turnout: f.showUp })),
-  ];
+  const extra = all.filter(g => g.field === 'cancelled').map(g => ({ d: day(g.createdAt), off: 1 }));
   const key = KEY_GAMES.map(k => {
     const i = games.findIndex(g => g.n === k.n);
     assert.equal(`${games[i].c}-${games[i].w}`, k.score, `game ${k.n} no longer matches its caption`);

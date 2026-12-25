@@ -16,8 +16,8 @@
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--base);color:var(--ink);font:16px/1.55 Inter,-apple-system,'Segoe UI',Roboto,sans-serif;overflow-x:clip}
-section,header,footer{padding:clamp(36px,5vw,72px) max(5vw,16px)}
-section>*,header>*,footer>*{max-width:1160px;margin-inline:auto}
+section,header{padding:clamp(36px,5vw,72px) max(5vw,16px)}
+section>*,header>*{max-width:1160px;margin-inline:auto}
 h1{font-size:clamp(36px,6vw,64px);line-height:1.04;font-weight:800;letter-spacing:-.02em;margin:0;text-wrap:balance}
 h2{font-size:clamp(28px,4vw,42px);line-height:1.08;font-weight:800;letter-spacing:-.015em;margin-block:0 10px;text-wrap:balance}
 h3{margin:0;font-size:19px;line-height:1.25}
@@ -79,7 +79,7 @@ dl{margin:0}dl div{display:grid;grid-template-columns:8.5em 1fr;gap:12px;padding
 .aw h3{font-size:16px;color:var(--gold)}.aw .big h3{color:inherit;font-size:18px}
 .aw .big strong{font-size:clamp(34px,6vw,60px);line-height:1;font-weight:800;display:block;margin:4px 0 8px}
 .ppl{display:flex;flex-wrap:wrap;gap:10px 18px}.ppl>span{display:flex;gap:10px;align-items:center;font-weight:700;font-size:18px}
-.aw p{color:var(--soft);margin-top:auto}.aw .big p{color:inherit;margin:0}
+.aw p,.ban p{color:var(--soft);font-size:15px;margin-top:4px}.aw article>strong{margin-top:auto}.aw .big p{color:inherit;margin:0}
 
 #race{display:block;width:100%;height:440px;touch-action:pan-y}
 #race text{font:500 13px Inter,sans-serif;fill:var(--soft)}
@@ -103,8 +103,7 @@ th:first-child,td:first-child{text-align:left}
 #goals li.off{opacity:.42}#goals li.now{background:#00000040}
 #goals i{flex:none;width:12px;height:12px;border-radius:50%}#goals b{margin-left:auto;white-space:nowrap}#goals small{color:#dcebe4;font-size:14px}
 #goals .ht{justify-content:center;color:#dcebe4;font-size:14px}
-.ban{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(20px,4vw,48px)}.ban article{border-top:3px solid var(--gold);padding-top:16px;display:grid;gap:14px;align-content:start}.ban p{color:var(--soft)}
-footer{color:var(--soft);font-size:15px}footer p{max-width:76ch;margin-block:0 10px}
+.ban{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(20px,4vw,48px)}.ban article{border-top:3px solid var(--gold);padding-top:16px;display:grid;gap:14px;align-content:start}
 @media(orientation:portrait){#intro video{object-fit:cover}}
 @media(max-width:800px){#card,.kg{grid-template-columns:minmax(0,1fr)}.aw article{grid-column:span 3}.aw .big{grid-column:span 6}.ban{grid-template-columns:minmax(0,1fr)}
 #list{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px}#list button{flex:0 0 235px;scroll-snap-align:start}}
@@ -119,7 +118,7 @@ footer{color:var(--soft);font-size:15px}footer p{max-width:76ch;margin-block:0 1
   <div class="top"><img src="crest.png" alt="Awty Soccer Club crest"><div><h1>The 2026 season</h1><p id="line"></p></div></div>
   <div class="nums" id="nums"></div>
   <div id="strip" role="img" aria-label="Goals in every game of the season. Choose a month below for the scores as text."></div>
-  <div class="key"><span><i style="background:var(--gold)"></i>Color goals</span><span><i style="background:#fff"></i>White goals</span><span><i style="border:2px solid #fff;border-radius:50%"></i>No score recorded, or called off</span></div>
+  <div class="key"><span><i style="background:var(--gold)"></i>Color goals</span><span><i style="background:#fff"></i>White goals</span><span><i style="border:2px solid #fff;border-radius:50%"></i>Called off</span></div>
   <div class="chips" id="months" aria-label="Filter by month"></div>
   <div id="read" aria-live="polite"></div>
 </header>
@@ -151,8 +150,6 @@ footer{color:var(--soft);font-size:15px}footer p{max-width:76ch;margin-block:0 1
 
 <section class="alt"><h2>Banter corner</h2><p class="lede">With love.</p><div class="ban" id="ban"></div></section>
 
-<footer id="notes"></footer>
-
 <script src="data.js"></script>
 <script>
 {
@@ -176,12 +173,12 @@ const score=g=>`${g.c}–${g.w}`;
 // Season strip
 const all=[...G.map((g,i)=>({...g,i})),...S.extra].sort((a,b)=>a.d<b.d?-1:1);
 $('line').textContent=`Lammy took the title. Manny took almost everything else. Standings through ${day(S.through)}.`;
-$('nums').innerHTML=[[G.length+S.extra.filter(x=>x.noscore).length,'games played'],[S.totals.goals,'goals'],[P.length,'players'],[S.totals.comebacks,'comeback wins']].map(([n,t])=>`<div><b>${n}</b><span>${t}</span></div>`).join('');
+$('nums').innerHTML=[[G.length,'games played'],[S.totals.goals,'goals'],[P.length,'players'],[S.totals.comebacks,'comeback wins']].map(([n,t])=>`<div><b>${n}</b><span>${t}</span></div>`).join('');
 const top=Math.max(...G.flatMap(g=>[g.c,g.w]));
 $('strip').innerHTML=all.map(g=>`<div class="bar" data-m="${mo(g.d)}">${g.i===undefined?'<i class="o"></i>':`<i class="c" style="height:${g.c/top*44}%"></i><i class="w" style="height:${g.w/top*44}%"></i>`}</div>`).join('');
 const bars=[...$('strip').children];
 $('months').innerHTML=M.map((m,i)=>`<button data-m="${i}" aria-pressed="false">${m.slice(0,3)}</button>`).join('');
-const label=g=>g.off?'Called off':g.noscore?`Played, ${g.turnout} turned out, no score recorded`:'';
+const label=()=>'Called off';
 function readGame(k){const g=all[k];bars.forEach((b,i)=>b.classList.toggle('sel',i===k));
  if(g.i===undefined){$('read').innerHTML=`<h3>${day(g.d)}</h3><p>${label(g)}</p>`;return}
  const by={};g.goals.forEach(x=>{const n=x.og?(x.s===null?'Guest':nm(x.s))+' (own goal)':x.s===null?'Guest':nm(x.s);by[n]=(by[n]||0)+1});
@@ -217,7 +214,7 @@ function card(i){me=i;$('who').value=i;const p=P[i];
  $('card').innerHTML=`<div><div class="who">${av(i,92)}<div><h3>${nm(i)}</h3><p>${P.filter(q=>q.rank===p.rank).length>1?'Joint ':''}${p.rank} of ${P.length} on points</p></div></div>
  <div class="six">${[[p.gp,p.gp===1?'game':'games'],[p.pts,p.pts===1?'point':'points'],[Math.round(p.w/p.gp*100)+'%','won'],[p.g,p.g===1?'goal':'goals'],[p.a,p.a===1?'assist':'assists'],[`${p.w}-${p.d}-${p.l}`,'won-drawn-lost']].map(([n,t])=>`<div><b>${n}</b><span>${t}</span></div>`).join('')}</div></div>
  <div><dl>${rows.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>
- <p class="sub">Every scored game, January to December. Empty means not there.</p>
+ <p class="sub">Every game, January to December. Empty means not there.</p>
  <div class="log" role="img" aria-label="${p.w} wins, ${p.d} draws, ${p.l} losses">${[...p.log].map((r,k)=>`<i class="${r==='-'?'':r}" title="${day(G[k].d)}">${r==='-'?'':r}</i>`).join('')}</div></div>`;
  draw()}
 $('who').onchange=e=>{card(+e.target.value);try{history.replaceState(null,'','#'+slug(P[me].name))}catch{}};
@@ -228,12 +225,17 @@ $('copy').onclick=async()=>{const b=$('copy');let u=location.href.split('#')[0]+
 $('awl').textContent=`Worked out by the same rules as the club app, through ${day(S.through)}.`;
 const ppl=l=>`<div class="ppl">${l.map(i=>`<span>${av(i,44)}${nm(i)}</span>`).join('')}</div>`;
 const w=A.player[0];
-$('awards').innerHTML=`<article class="big">${av(w.p,110)}<div><h3>Player of the Year</h3><strong>${A.player.map(e=>nm(e.p)).join(' and ')}</strong><p>${w.v} points from ${P[w.p].gp} games: ${P[w.p].w} won, ${P[w.p].d} drawn, ${P[w.p].l} lost.</p></div></article>`+
-[['Golden Boot',A.boot,e=>`${e.v} goals, ${P.map(p=>p.g).sort((a,b)=>b-a)[A.boot.length]} for the next best`],['Playmaker',A.playmaker,e=>`${e.v} assists`],['Iron Man',A.iron,e=>`${e.v} of ${G.length} games`],
-['Highlander',A.highlander,e=>`${e.v} games in a row, the longest run of the year`],['Top Defender',A.defender,e=>`Rating ${e.v}: three per game played, less goals conceded`],['Sportsman',A.sportsman,e=>`${e.v} sportsmanship points`]
-].map(([t,l,f])=>`<article><h3>${t}</h3>${ppl(l.map(e=>e.p))}<p>${f(l[0])}</p></article>`).join('')+
-`<article class="half"><h3>Best Duo</h3>${A.duo.map(d=>ppl(d.ps)).join('')}<p>Set each other up for ${A.duo[0].v} goals</p></article>
-<article class="half"><h3>Best Trio${A.trio.length>1?', shared':''}</h3>${A.trio.map(d=>ppl(d.ps)).join('')}<p>Won all ${A.trio[0].n} games they played on the same side</p></article>`;
+const next=k=>[...new Set(P.map(p=>p[k]))].sort((a,b)=>b-a)[1];
+$('awards').innerHTML=`<article class="big">${av(w.p,110)}<div><h3>Player of the Year</h3><p>Most points over the season: three for a win, one for a draw.</p><strong>${A.player.map(e=>nm(e.p)).join(' and ')}</strong><p>${w.v} points from ${P[w.p].gp} games: ${P[w.p].w} won, ${P[w.p].d} drawn, ${P[w.p].l} lost.</p></div></article>`+
+[['Golden Boot','Most goals scored. Own goals don\'t count.',A.boot,e=>`${e.v} goals, ${next('g')} for the next best`],
+['Playmaker','Most assists.',A.playmaker,e=>`${e.v} assists, ${next('a')} for the next best`],
+['Iron Man','Most games played.',A.iron,e=>`${e.v} of ${G.length} games`],
+['Highlander','Longest run of games without missing one. There can be only one.',A.highlander,e=>`${e.v} games in a row`],
+['Top Defender','Three points for every game played, minus every goal their side let in.',A.defender,e=>`Rating of ${e.v} over ${e.n} games`],
+['Sportsman','Most sportsmanship points, minus any fouls.',A.sportsman,e=>`${e.v} points`]
+].map(([t,d,l,f])=>`<article><div><h3>${t}</h3><p>${d}</p></div>${ppl(l.map(e=>e.p))}<strong>${f(l[0])}</strong></article>`).join('')+
+`<article class="half"><div><h3>Best Duo</h3><p>The pair who combined for the most goals, one scoring and the other assisting.</p></div>${A.duo.map(d=>ppl(d.ps)).join('')}<strong>${A.duo[0].v} goals together</strong></article>
+<article class="half"><div><h3>Best Trio${A.trio.length>1?', shared':''}</h3><p>Three teammates with the best points per game, from at least three games on the same side.</p></div>${A.trio.map(d=>ppl(d.ps)).join('')}<strong>${A.trio[0].v} points a game over ${A.trio[0].n} games</strong></article>`;
 
 // Points race
 let pin=null;
@@ -273,12 +275,10 @@ $('prev').onclick=()=>{stop();step(at-1)};$('next').onclick=()=>{stop();step(at+
 $('play').onclick=()=>{if(timer)return stop();step(0);$('play').textContent='Stop';timer=setInterval(()=>{step(at+1);if(at>=G[S.key[cur].i].goals.length)stop()},900)};
 game(0);
 
-// Banter and notes
-$('ban').innerHTML=[['Lack of Stamina',ppl(A.stamina.map(e=>e.p)),`Left early in ${A.stamina[0].v} of ${A.stamina[0].n} games. Injury, family and work don't count against anyone.`],
-['Fashionably Late',ppl(A.late.map(e=>e.p)),`Late to ${A.late[0].v} of ${A.late[0].n} games since arrivals were first tracked in September.`],
-['Wrong net',ppl(A.own.map(e=>e.p)),`Own goals: ${A.own.map(e=>`${nm(e.p)} ${e.v}`).join(', ')}.`]].map(([t,p,x])=>`<article><h3>${t}</h3>${p}<p>${x}</p></article>`).join('');
-const ns=S.extra.filter(x=>x.noscore),off=S.extra.filter(x=>x.off);
-$('notes').innerHTML=`<p><strong>About the numbers.</strong> ${G.length} games have full records. ${and(ns.map(x=>day(x.d)))} were played and count in the ${G.length+ns.length}, but no teams or scores were recorded, so they are missing from everything else, attendance runs included. ${and(off.map(x=>day(x.d)))} were called off.</p><p>Guests are left out of the awards and player count, though their goals count in the scores. A golden goal can be worth more than one on the scoreboard, but its scorer is credited with one.</p>`;
+// Banter
+$('ban').innerHTML=[['Lack of Stamina','Left early in the biggest share of their games, from at least five played. Injury, family and work are excused.',ppl(A.stamina.map(e=>e.p)),`${A.stamina[0].v} of ${A.stamina[0].n} games`],
+['Fashionably Late','Turned up more than eight minutes after kick-off in the biggest share of their games. Tracked since September, five games minimum.',ppl(A.late.map(e=>e.p)),`${A.late[0].v} of ${A.late[0].n} games`],
+['Wrong Net','Everyone who scored an own goal this year.',ppl(A.own.map(e=>e.p)),A.own.map(e=>`${nm(e.p)} ${e.v}`).join(', ')]].map(([t,d,p,x])=>`<article><div><h3>${t}</h3><p>${d}</p></div>${p}<strong>${x}</strong></article>`).join('');
 
 const route=()=>{const h=location.hash.slice(1),i=P.findIndex(p=>slug(p.name)===h);card(i<0?me:i);if(i>=0)$('you').scrollIntoView()};
 addEventListener('hashchange',route);

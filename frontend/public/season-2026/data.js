@@ -50,9 +50,7 @@ window.SEASON = {
 ],
 "extra": [
 {"d":"2026-05-02","off":1},
-{"d":"2026-11-14","off":1},
-{"d":"2026-05-30","noscore":1,"turnout":21},
-{"d":"2026-06-06","noscore":1,"turnout":18}
+{"d":"2026-11-14","off":1}
 ],
 "key": [
 {"i":1,"title":"Three down, won 6-5","text":"White trailed 3-0, and 5-4 at half time. Morgan-Sean scored the equaliser and the winner after the break to finish a hat trick."},

@@ -31,8 +31,8 @@ any app or database change, auto-posting to WhatsApp, 2025 comparison (3 games o
 ## Constraints
 - Stats come from running the existing `/api/stats/yearly` code against the weekly
   backup. No second copy of the rules, no load on Neon.
-- Two games (30 May, 6 June) have attendance but no scores or teams. They are
-  counted as played and left out of every other stat, and the page says so.
+- Two games (30 May, 6 June) have attendance but no scores or teams. Owner
+  2026-12-25: disregard them entirely, with no note on the page.
 - Deleted guest slots are still in old line-ups; join to Player, never count raw ids.
 - Clock-based stats exist only for some games; kick-off times only since 15 August.
 - Photos: 30 of the 57 have one. The rest get initials. Resize all of them (one is 9.7 MB).
