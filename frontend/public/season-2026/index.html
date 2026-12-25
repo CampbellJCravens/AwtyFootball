@@ -108,9 +108,9 @@ dl{margin:0}dl div{display:grid;grid-template-columns:8.5em 1fr;gap:12px;padding
 .cup{display:flex;justify-content:center;width:100%;margin-bottom:10px}.boot{position:relative;flex:none;width:236px;aspect-ratio:1134/950;container-type:inline-size;filter:drop-shadow(0 0 18px #f59e0b73)}.boot img{display:block;width:100%}
 .boot span{position:absolute;left:23.81%;top:82.0%;width:41.45%;height:12.42%;display:grid;place-items:center;white-space:nowrap;font-weight:800;line-height:1;color:#3a2300;text-shadow:0 1px 0 #ffe39a}
 #pod.go .boot{animation:boot .6s calc(var(--bt,4.1s) + var(--late,0s)) cubic-bezier(.3,1.6,.5,1) both}#pod.go:has(.swap){--bt:8.2s}#pod.go:has(.tie){--bt:10.1s}
-.st:nth-child(2) .boot{width:152px;aspect-ratio:924/989;--late:-.7s}.st:nth-child(2) .boot span{left:24.89%;top:81.9%;width:50.32%;height:11.93%}
-.st:nth-child(3) .boot{width:124px;aspect-ratio:915/999;--late:-1.4s}.st:nth-child(3) .boot span{left:24.37%;top:81.68%;width:51.37%;height:11.41%;letter-spacing:-.02em}
-@media(max-width:520px){#pod{margin-inline:-16px;max-width:none}.boot{width:144px}.st:nth-child(2) .boot{width:102px}.st:nth-child(3) .boot{width:86px}}
+.st:nth-child(2) .boot{width:116px;aspect-ratio:924/989;--late:-.7s}.st:nth-child(2) .boot span{left:24.89%;top:81.9%;width:50.32%;height:11.93%}
+.st:nth-child(3) .boot{width:84px;aspect-ratio:915/999;--late:-1.4s}.st:nth-child(3) .boot span{left:24.37%;top:81.68%;width:51.37%;height:11.41%;letter-spacing:-.02em}
+@media(max-width:520px){#pod{margin-inline:-16px;max-width:none}.boot{width:144px}.st:nth-child(2) .boot{width:76px}.st:nth-child(3) .boot{width:58px}}
 @keyframes boot{from{opacity:0;transform:translateY(-60px) scale(.3)}}
 @keyframes slip{0%{opacity:0;transform:translate(28px,-480px) scale(.72);animation-timing-function:ease-in}1%{opacity:1}17%{transform:translate(28px,0) scale(.72)}34%{transform:translate(28px,0) scale(.72)}42%{transform:translate(29px,0) scale(.72) rotate(16deg)}50%{transform:translate(28px,0) scale(.72) rotate(-12deg)}60%{transform:translate(33px,2px) scale(.72) rotate(34deg)}66%{transform:translate(31px,1px) scale(.72) rotate(22deg);animation-timing-function:ease-in}99%{opacity:1}100%{opacity:0;transform:translate(90px,330px) scale(.72) rotate(300deg)}}
 @keyframes hold{0%,16%{transform:none}21%{transform:translate(-30px) scale(.72) rotate(-18deg)}30%{transform:translate(-26px) scale(.72) rotate(6deg)}36%,72%{transform:translate(-27px) scale(.72)}88%{transform:scale(1.08)}100%{transform:none}}
