@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AFC 2026 season review</title>
+<meta name="claude:search" content="Year in review for the Awty Football Club 2026 season. Pick a player to see their own season card, browse awards, step through key games goal by goal, and follow the points race. Dark green and gold club colours with an animated crest. Also: season recap, wrapped, end of year stats.">
+<script>if(/\/season-2026$/.test(location.pathname))location.replace(location.pathname+'/'+location.hash)</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#051a10">
+<meta property="og:title" content="AFC 2026 season review">
+<meta property="og:description" content="Awards, key games, and your own season card.">
+<meta property="og:image" content="https://www.awtyfootballclub.com/season-2026/icon-512.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--base:#051a10;--surface:#0c2819;--raised:#1a442e;--line:#2a6040;--brand:#015e3a;--gold:#F59E0B;--ink:#fff;--soft:#c2dbd0;--dim:#8fb8a3}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--base);color:var(--ink);font:16px/1.55 Inter,-apple-system,'Segoe UI',Roboto,sans-serif;overflow-x:clip}
+section,header{padding:clamp(36px,5vw,72px) max(5vw,16px)}
+section>*,header>*{max-width:1160px;margin-inline:auto}
+h1{font-size:clamp(36px,6vw,64px);line-height:1.04;font-weight:800;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h2{font-size:clamp(28px,4vw,42px);line-height:1.08;font-weight:800;letter-spacing:-.015em;margin-block:0 10px;text-wrap:balance}
+h3{margin:0;font-size:19px;line-height:1.25}
+p{margin:0}.lede{color:var(--soft);max-width:62ch;margin-block:0 28px}
+button,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+b{font-variant-numeric:tabular-nums}
+.alt{background:var(--surface)}.pitch{background:var(--brand)}
+#intro{position:fixed;inset:0;z-index:50;background:#000;border:0;padding:0;transition:opacity .6s}
+#intro.out{opacity:0;pointer-events:none}#intro[hidden]{display:none}
+#intro video{width:100%;height:100%;object-fit:contain;clip-path:inset(0 0 13% 0)}
+#intro span{position:absolute;inset:auto 0 28px;color:#fff;text-align:center}
+
+header{padding-top:28px}
+.top{display:flex;align-items:center;gap:clamp(16px,3vw,32px);margin-bottom:28px}
+.top img{width:clamp(84px,13vw,132px);flex:none}
+.top p{color:var(--soft);margin-top:12px;font-size:17px;max-width:56ch}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:28px}
+.nums b{display:block;font-size:clamp(28px,5vw,48px);line-height:1;font-weight:800;color:var(--gold)}
+.nums span{font-size:14px;color:var(--soft)}
+#strip{position:relative;height:250px;display:flex;gap:2px;background:var(--brand);border-radius:12px;padding:0 10px;touch-action:pan-y;cursor:pointer;overflow:hidden}
+#strip::before{content:'';position:absolute;inset:50% 0 auto;border-top:2px solid #ffffff59}
+#strip::after{content:'';position:absolute;left:50%;top:50%;width:120px;height:120px;border:2px solid #ffffff2e;border-radius:50%;transform:translate(-50%,-50%)}
+.bar{flex:1;position:relative;z-index:1}
+.bar i{position:absolute;left:0;right:0;max-width:16px;margin-inline:auto}
+.bar .c{bottom:calc(50% + 1px);background:var(--gold);border-radius:4px 4px 0 0}
+.bar .w{top:calc(50% + 1px);background:#fff;border-radius:0 0 4px 4px}
+.bar .o{top:calc(50% - 4px);height:8px;max-width:8px;border:2px solid #fff;border-radius:50%;background:var(--brand)}
+#strip.f .bar:not(.on){opacity:.28}.bar.sel{background:#ffffff2b}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;color:var(--soft);margin-block:10px}
+.key i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:4px;margin-bottom:14px}
+.chips button{flex:1 0 auto;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--soft)}
+.chips [aria-pressed=true]{background:var(--gold);color:var(--base);border-color:var(--gold);font-weight:700}
+#read{min-height:88px}
+.mg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:4px 24px;margin:0;padding:0;list-style:none}
+.mg li{display:flex;gap:12px;padding:7px 0;border-bottom:1px solid #1e4a30}.mg b{margin-left:auto}
+
+.pick{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:22px}
+.pick label{flex:1 1 240px;max-width:420px;font-weight:600}
+select{display:block;width:100%;min-height:50px;margin-top:6px;padding:0 14px;border-radius:10px;border:2px solid #fff;background:var(--base);font-size:17px}
+.btn{min-height:50px;padding:0 20px;border-radius:10px;border:0;background:var(--gold);color:var(--base);font-weight:700}
+#you .ghost,#dlg .ghost{background:none;color:#fff;border:2px solid #ffffffb0}
+#dlg{background:var(--surface);color:#fff;border:0;border-radius:16px;padding:16px;width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px)}#dlg::backdrop{background:#000000b8}
+#cv{display:block;margin:auto;max-width:100%;max-height:calc(100dvh - 170px);border-radius:10px}#dn{color:var(--soft);font-size:15px;margin-block:10px}#dlg .ctl{margin:0}
+#pomh{font-size:24px;margin-top:40px}#pomh+.lede{margin-bottom:16px}
+#pom{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:22px 12px}#pom>div{display:grid;justify-items:center;align-content:start;gap:6px;text-align:center}#pom small{color:var(--gold);font-size:14px;font-weight:600}#pom p{font-size:14px;color:var(--soft)}#pom strong{line-height:1.25;font-size:15px}#pom .duo{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:3px;min-height:64px}
+#thanks{text-align:center}#thanks img{display:block;width:96px;margin-bottom:20px}#thanks p{max-width:54ch;margin-inline:auto;font-size:18px;text-wrap:balance}#thanks .quip{margin-top:18px;font-weight:700}
+#card{background:var(--base);border-radius:18px;padding:clamp(18px,3vw,34px);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,48px)}
+.who{display:flex;gap:18px;align-items:center;margin-bottom:20px}
+.who h3{font-size:clamp(26px,4vw,36px);font-weight:800;line-height:1.05}.who p{color:var(--soft)}
+.av{display:inline-grid;place-items:center;flex:none;width:var(--s,44px);height:var(--s,44px);border-radius:50%;background:var(--raised);color:#fff;font-weight:700;font-size:calc(var(--s,44px)*.36);object-fit:cover}
+.six{display:grid;grid-template-columns:repeat(3,1fr);gap:18px 10px}
+.six b{display:block;white-space:nowrap;font-size:clamp(23px,3vw,32px);line-height:1.05;font-weight:800}.six span{color:var(--soft);font-size:14px}
+dl{margin:0}dl div{display:grid;grid-template-columns:8.5em 1fr;gap:12px;padding:9px 0;border-bottom:1px solid #1e4a30}dt{color:var(--dim)}dd{margin:0}
+.log{display:grid;grid-template-columns:repeat(23,1fr);gap:3px;margin-top:8px}
+.log i{aspect-ratio:1;border-radius:3px;background:none;border:1px solid var(--line);font:700 clamp(8px,1vw,11px)/1 Inter;display:grid;place-items:center}
+.log .W{background:var(--gold);color:var(--base);border:0}.log .D{background:var(--soft);color:var(--base);border:0}.log .L{background:var(--raised);border:0}
+.sub{font-size:14px;color:var(--soft);margin-top:18px}
+
+.aw{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}
+.aw article{grid-column:span 2;background:var(--surface);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.aw .big{grid-column:span 6;background:var(--gold);color:var(--base);flex-direction:row;align-items:center;gap:22px;padding:clamp(20px,3vw,34px)}
+.aw .half{grid-column:span 3}
+.aw h3{font-size:16px;color:var(--gold)}.aw .big h3{color:inherit;font-size:18px}
+.aw .big strong{font-size:clamp(34px,6vw,60px);line-height:1;font-weight:800;display:block;margin:4px 0 8px}
+.ppl{display:flex;flex-wrap:wrap;gap:10px 18px}.ppl>span{display:flex;gap:10px;align-items:center;font-weight:700;font-size:18px}
+.aw p,.ban p{color:var(--soft);font-size:15px;margin-top:4px}.aw article>strong{margin-top:auto}.aw .big p{color:inherit;margin:0}
+
+#race{display:block;width:100%;height:440px;touch-action:pan-y}
+#race text{font:500 13px Inter,sans-serif;fill:var(--soft)}
+#tip{min-height:52px;color:var(--soft)}#tip b{color:#fff}
+#podh{font-size:24px;margin-top:36px;text-align:center}
+#pod{position:relative;overflow:hidden;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:6px;max-width:640px;min-height:390px;margin:0 auto;padding-top:24px;border-bottom:3px solid var(--line)}
+.st{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}.st:nth-child(1){order:2}.st:nth-child(2){order:1}.st:nth-child(3){order:3}
+.st .on{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.st .on>span{display:grid;justify-items:center;gap:6px}.st strong{line-height:1.2;font-size:clamp(15px,2.6vw,20px)}
+.st p{color:var(--soft);font-size:15px;margin-bottom:10px}
+.st>b{width:100%;height:var(--h);display:grid;place-items:center;border-radius:8px 8px 0 0;font-size:clamp(40px,8vw,64px);line-height:1;font-weight:800;background:var(--raised)}
+.st:nth-child(1)>b{background:var(--gold);color:var(--base)}.st:nth-child(2)>b{background:var(--soft);color:var(--base)}
+#pod.wait .st{transform:translateY(105%)}#pod.go .st{animation:rise .8s var(--d) cubic-bezier(.2,.8,.3,1) both}#pod.go .on{animation:hop .55s calc(var(--d) + .7s) ease-out}
+#pod>i{position:absolute;top:-16px;width:8px;height:14px;opacity:0;pointer-events:none}#pod.go>i{animation:fall var(--t) var(--d) linear}
+#pod .swap .on{display:grid;justify-items:center}.swap .on>span{grid-area:1/1;align-self:end}.swap .old{opacity:0}
+#pod.go .new{animation:drop .6s 4.9s ease-in both}#pod.go .old{animation:tumble 1.2s 5.4s ease-in both}#pod.go .swap>b{animation:thud .4s 5.45s}
+#note{text-align:center;font-weight:700;margin-top:14px}#pod.wait+#note{opacity:0}#pod.go+#note{animation:show .5s 6.5s both}
+.duel{position:relative;display:inline-block;line-height:0}.duel>span{display:block}.duel .slip{position:absolute;inset:0;opacity:0}.pts{display:grid}.pts>p{grid-area:1/1}.pts .was{opacity:0}
+#pod.go .slip{animation:slip 3.6s 4.9s linear both}#pod.go .hold{animation:hold 3.6s 4.9s ease-in-out both}#pod.go .was{animation:gone .3s 5.5s both}#pod.go .is{animation:show .3s 5.6s both}#pod.go .tie>b{animation:thud .4s 5.45s}#pod.go:has(.tie)+#note{animation-delay:8.5s}
+.cup{display:flex;justify-content:center;width:100%;margin-bottom:10px}.boot{position:relative;flex:none;width:236px;aspect-ratio:1134/950;container-type:inline-size;filter:drop-shadow(0 0 18px #f59e0b73)}.boot img{display:block;width:100%}
+.boot span{position:absolute;left:23.81%;top:82.0%;width:41.45%;height:12.42%;display:grid;place-items:center;white-space:nowrap;font-weight:800;line-height:1;color:#3a2300;text-shadow:0 1px 0 #ffe39a}
+#pod.go .boot{animation:boot .6s calc(var(--bt,4.1s) + var(--late,0s)) cubic-bezier(.3,1.6,.5,1) both}#pod.go:has(.swap){--bt:8.2s}#pod.go:has(.tie){--bt:10.1s}
+.st:nth-child(2) .boot{width:116px;aspect-ratio:924/989;--late:-.7s}.st:nth-child(2) .boot span{left:24.89%;top:81.9%;width:50.32%;height:11.93%}
+.st:nth-child(3) .boot{width:84px;aspect-ratio:915/999;--late:-1.4s}.st:nth-child(3) .boot span{left:24.37%;top:81.68%;width:51.37%;height:11.41%;letter-spacing:-.02em}
+@media(max-width:520px){#pod{margin-inline:-16px;max-width:none}.boot{width:144px}.st:nth-child(2) .boot{width:76px}.st:nth-child(3) .boot{width:58px}}
+@keyframes boot{from{opacity:0;transform:translateY(-60px) scale(.3)}}
+@keyframes slip{0%{opacity:0;transform:translate(28px,-480px) scale(.72);animation-timing-function:ease-in}1%{opacity:1}17%{transform:translate(28px,0) scale(.72)}34%{transform:translate(28px,0) scale(.72)}42%{transform:translate(29px,0) scale(.72) rotate(16deg)}50%{transform:translate(28px,0) scale(.72) rotate(-12deg)}60%{transform:translate(33px,2px) scale(.72) rotate(34deg)}66%{transform:translate(31px,1px) scale(.72) rotate(22deg);animation-timing-function:ease-in}99%{opacity:1}100%{opacity:0;transform:translate(90px,330px) scale(.72) rotate(300deg)}}
+@keyframes hold{0%,16%{transform:none}21%{transform:translate(-30px) scale(.72) rotate(-18deg)}30%{transform:translate(-26px) scale(.72) rotate(6deg)}36%,72%{transform:translate(-27px) scale(.72)}88%{transform:scale(1.08)}100%{transform:none}}
+@keyframes gone{from{opacity:1}to{opacity:0}}
+@keyframes drop{0%{opacity:0;transform:translateY(-480px)}1%{opacity:1}100%{opacity:1}}
+@keyframes tumble{0%{opacity:1}20%{opacity:1;transform:translate(14px,8px) rotate(18deg)}99%{opacity:1}100%{opacity:0;transform:translate(170px,330px) rotate(240deg)}}
+@keyframes thud{30%{transform:translateY(12px)}60%{transform:translateY(-3px)}}
+@keyframes show{from{opacity:0}}
+#again[hidden]{display:none}#again:not([hidden]){display:block}#again{margin:14px auto 0;min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:10px;background:none;color:var(--soft)}
+@keyframes rise{from{transform:translateY(105%)}}
+@keyframes hop{0%,60%,100%{transform:none}30%{transform:translateY(-20px)}80%{transform:translateY(-6px)}}
+@keyframes fall{0%{opacity:1}85%{opacity:1}100%{opacity:0;transform:translate(var(--x),600px) rotate(var(--r))}}
+details{margin-top:18px}summary{cursor:pointer;min-height:44px;font-weight:600;color:var(--gold)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:15px}
+th,td{text-align:right;padding:8px 9px;border-bottom:1px solid #1e4a30;white-space:nowrap}th{color:var(--dim);font-weight:500}
+th:first-child,td:first-child{text-align:left}
+
+.kg{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:24px}
+#list{display:grid;gap:6px;align-content:start}
+#list button{display:flex;gap:14px;align-items:center;text-align:left;min-height:52px;padding:8px 14px;border-radius:10px;border:1px solid #1e4a30;background:none}
+#list b{margin-left:auto;white-space:nowrap;font-size:18px}#list small{display:block;color:var(--dim);font-size:13px}
+#list [aria-pressed=true]{background:var(--gold);color:var(--base);border-color:var(--gold)}#list [aria-pressed=true] small{color:inherit}
+#replay{background:var(--brand);border-radius:16px;padding:clamp(18px,3vw,30px)}
+.score{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;margin:18px 0;font-weight:700}
+.score b{font-size:clamp(52px,9vw,84px);line-height:1;font-weight:800}.score span:last-child{text-align:right}
+.ctl{display:flex;gap:8px;margin-bottom:14px}.ctl button:not(.btn){min-height:50px;min-width:50px;border:1px solid #ffffff80;border-radius:10px;background:none;font-size:20px}
+#goals{list-style:none;margin:0;padding:0}
+#goals li{display:flex;gap:12px;align-items:baseline;padding:8px 10px;border-radius:8px;border-bottom:1px solid #ffffff26;transition:opacity .2s}
+#goals li.off{opacity:.42}#goals li.now{background:#00000040}
+#goals i{flex:none;width:12px;height:12px;border-radius:50%}#goals b{margin-left:auto;white-space:nowrap}#goals small{color:#dcebe4;font-size:14px}
+#goals .ht{justify-content:center;color:#dcebe4;font-size:14px}
+.ban{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(20px,4vw,48px)}.ban article{border-top:3px solid var(--gold);padding-top:16px;display:grid;gap:14px;align-content:start}
+@media(orientation:portrait){#intro video{object-fit:cover}}
+@media(max-width:800px){#card,.kg{grid-template-columns:minmax(0,1fr)}.aw article{grid-column:span 3}.aw .big{grid-column:span 6}.ban{grid-template-columns:minmax(0,1fr)}#pom{grid-template-columns:repeat(4,minmax(0,1fr))}
+#list{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px}#list button{flex:0 0 235px;scroll-snap-align:start}}
+@media(max-width:520px){#pom{grid-template-columns:repeat(3,minmax(0,1fr))}.nums{grid-template-columns:1fr 1fr}.aw article,.aw .half{grid-column:span 6}#strip{gap:1px;padding:0 5px}.bar i{border-radius:2px!important}.top{align-items:flex-start}dl div{grid-template-columns:7em 1fr}th,td{padding:8px 6px;font-size:13px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<button id="intro" aria-label="Skip intro" hidden><video muted playsinline src="intro.mp4" preload="none"></video><span>Tap to skip</span></button>
+
+<header>
+  <div class="top"><img src="crest.png" alt="Awty Soccer Club crest"><div><h1>The 2026 season</h1><p id="line"></p></div></div>
+  <div class="nums" id="nums"></div>
+  <div id="strip" role="img" aria-label="Goals in every game of the season. Choose a month below for the scores as text."></div>
+  <div class="key"><span><i style="background:var(--gold)"></i>Color goals</span><span><i style="background:#fff"></i>White goals</span><span><i style="border:2px solid #fff;border-radius:50%"></i>Called off</span></div>
+  <div class="chips" id="months" aria-label="Filter by month"></div>
+  <div id="read" aria-live="polite"></div>
+</header>
+
+<section class="pitch" id="you">
+  <h2>Find your season</h2>
+  <p class="lede">Everyone who played has a card. Pick a name, then share yours with the group as a picture or a link.</p>
+  <div class="pick"><label for="who">Player<select id="who"></select></label><button class="btn" id="share">Share my card</button><button class="btn ghost" id="copy">Copy link</button></div>
+  <div id="card" aria-live="polite"></div>
+</section>
+
+<section><h2>The awards</h2><p class="lede" id="awl"></p><div class="aw" id="awards"></div><h3 id="pomh">Players of the Month</h3><p class="lede">Most points in the month.</p><div id="pom"></div></section>
+
+<section class="alt">
+  <h2 id="raceh">Lammy led for good from August</h2>
+  <p class="lede">Three points for a win, one for a draw. Manny and Lammy swapped the lead all summer until Lammy went clear on 15 August. Your chosen player is drawn in white.</p>
+  <svg id="race" role="img" aria-label="Line chart of cumulative points for the top eight players and the chosen player. Full standings in the table below."></svg>
+  <p id="tip"></p>
+  <h3 id="podh">The podium</h3><div id="pod"></div><p id="note" hidden></p><button id="again" hidden>Play it again</button>
+  <details><summary>Full standings</summary><div class="scroll"><table><thead><tr><th>Player</th><th>Pts</th><th>GP</th><th>W</th><th>D</th><th>L</th><th>G</th><th>A</th></tr></thead><tbody id="tab"></tbody></table></div></details>
+</section>
+
+<section><h2>Games to remember</h2><p class="lede">Pick a game and play it back goal by goal.</p>
+  <div class="kg"><div id="list"></div><div id="replay">
+    <h3 id="rt"></h3><p id="rx"></p>
+    <div class="score"><span>Color</span><b id="rs"></b><span>White</span></div>
+    <div class="ctl"><button id="prev" aria-label="Previous goal">‹</button><button class="btn" id="play">Play it back</button><button id="next" aria-label="Next goal">›</button></div>
+    <ol id="goals"></ol></div></div>
+</section>
+
+<section class="alt"><h2>Banter corner</h2><p class="lede">With love.</p><div class="ban" id="ban"></div></section>
+
+<section class="pitch" id="thanks"><img src="crest.png" alt=""><h2>Thank you for a fun 2026</h2><p>Thanks to everyone who made this year what it was. We wish you and your families good health and prosperity, and we look forward to a great 2027.</p><p class="quip">Who knows, it might even be the year we start on time.</p></section>
+
+<dialog id="dlg" aria-label="Your season card"><canvas id="cv" width="1080" height="1350" role="img" aria-label="Season card picture"></canvas><p id="dn"></p><div class="ctl"><button class="btn" id="send">Share</button><button class="btn ghost" id="shut">Close</button></div></dialog>
+
+<script src="data.js"></script>
+<script>
+{
+const S=window.SEASON,$=i=>document.getElementById(i),P=S.players,G=S.games,A=S.awards;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const M='January February March April May June July August September October November December'.split(' ');
+const mo=d=>+d.slice(5,7)-1,day=d=>+d.slice(8)+' '+M[mo(d)];
+const nm=i=>esc(P[i].name),pl=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+const slug=s=>s.toLowerCase().replace(/[^a-z]+/g,'-').replace(/^-|-$/g,'');
+const and=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' and '+l.at(-1);
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const av=(i,s)=>P[i].pic?`<img class="av" style="--s:${s}px" src="img/${i}.jpg" alt="">`:`<span class="av" style="--s:${s}px" aria-hidden="true">${esc(P[i].name.split(' ').map(w=>w[0]).join('').slice(0,2))}</span>`;
+const score=g=>`${g.c}–${g.w}`;
+
+// Intro, once per visit
+{let seen=0;try{seen=sessionStorage.afcIntro;sessionStorage.afcIntro=1}catch{}
+ const el=$('intro'),v=el.querySelector('video');
+ const end=()=>{el.classList.add('out');setTimeout(()=>{el.hidden=true},still?0:650)};
+ if(!seen&&!still&&!location.hash){el.hidden=false;el.onclick=end;v.onended=end;v.onerror=end;v.play().catch(end);setTimeout(end,8000)}}
+
+// Season strip
+const all=[...G.map((g,i)=>({...g,i})),...S.extra].sort((a,b)=>a.d<b.d?-1:1);
+$('line').textContent=`Lammy took the title. Manny took almost everything else. Standings through ${day(S.through)}.`;
+$('nums').innerHTML=[[G.length,'games played'],[S.totals.goals,'goals'],[P.length,'players'],[S.totals.comebacks,'comeback wins']].map(([n,t])=>`<div><b>${n}</b><span>${t}</span></div>`).join('');
+const top=Math.max(...G.flatMap(g=>[g.c,g.w]));
+$('strip').innerHTML=all.map(g=>`<div class="bar" data-m="${mo(g.d)}">${g.i===undefined?'<i class="o"></i>':`<i class="c" style="height:${g.c/top*44}%"></i><i class="w" style="height:${g.w/top*44}%"></i>`}</div>`).join('');
+const bars=[...$('strip').children];
+$('months').innerHTML=M.map((m,i)=>`<button data-m="${i}" aria-pressed="false">${m.slice(0,3)}</button>`).join('');
+const label=()=>'Called off';
+function readGame(k){const g=all[k];bars.forEach((b,i)=>b.classList.toggle('sel',i===k));
+ if(g.i===undefined){$('read').innerHTML=`<h3>${day(g.d)}</h3><p>${label(g)}</p>`;return}
+ const by={};g.goals.forEach(x=>{const n=x.og?(x.s===null?'Guest':nm(x.s))+' (own goal)':x.s===null?'Guest':nm(x.s);by[n]=(by[n]||0)+1});
+ $('read').innerHTML=`<h3>${day(g.d)}: Color ${g.c}, White ${g.w}</h3><p style="color:var(--soft)">${g.q}${g.back?', comeback win':''}. ${Object.entries(by).map(([n,c])=>n+(c>1?' '+c:'')).join(', ')||'No goals'}</p>`}
+function month(m){const off=m===null;$('strip').classList.toggle('f',!off);
+ bars.forEach(b=>{b.classList.toggle('on',+b.dataset.m===m);b.classList.remove('sel')});
+ document.querySelectorAll('#months button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.m===m));
+ if(off)return readGame(all.length-1);
+ $('read').innerHTML='<ul class="mg">'+all.filter(g=>mo(g.d)===m).map(g=>`<li><span>${day(g.d)}</span>${g.i===undefined?`<span>${label(g)}</span>`:`<b>${score(g)}</b>`}</li>`).join('')+'</ul>'}
+$('months').onclick=e=>{const b=e.target.closest('button');if(b)month(b.getAttribute('aria-pressed')==='true'?null:+b.dataset.m)};
+const hit=e=>{let best=0,d=1e9;bars.forEach((b,i)=>{const r=b.getBoundingClientRect(),x=Math.abs(e.clientX-(r.left+r.right)/2);if(x<d){d=x;best=i}});return best};
+$('strip').onclick=e=>{month(null);readGame(hit(e))};
+$('strip').onpointermove=e=>{if(e.pointerType==='mouse'&&!$('strip').classList.contains('f'))readGame(hit(e))};
+month(null);
+
+// Player card
+const alpha=P.map((p,i)=>i).sort((a,b)=>P[a].name.localeCompare(P[b].name));
+$('who').innerHTML=alpha.map(i=>`<option value="${i}">${nm(i)}</option>`).join('');
+let me=0;
+const titles={player:'Player of the Year',boot:'Golden Boot',playmaker:'Playmaker',iron:'Iron Man',highlander:'Highlander',defender:'Top Defender',sportsman:'Sportsman',duo:'Best Duo',trio:'Best Trio'};
+function card(i){me=i;$('who').value=i;const p=P[i];
+ const won=Object.keys(titles).filter(k=>A[k].some(e=>(e.ps||[e.p]).includes(i))).map(k=>titles[k]);
+ const mon={};p.monthly.forEach(x=>{const n=x.a==='Player'?'Player of the Month':x.a;(mon[n]=mon[n]||[]).push(M[x.m].slice(0,3))});
+ const g=p.top&&G[p.top.i];
+ const rows=[
+  won.length&&['Season awards',`<strong style="color:var(--gold)">${won.join(', ')}</strong>`],
+  ['Best game',p.top?`${day(g.d)}: ${[p.top.g&&pl(p.top.g,'goal'),p.top.a&&pl(p.top.a,'assist')].filter(Boolean).join(' and ')} in a ${Math.max(g.c,g.w)}–${Math.min(g.c,g.w)} ${{W:'win',D:'draw',L:'loss'}[p.top.r]}`:'No goals or assists recorded this year'],
+  ['Longest run',p.run>1?`${p.run} games in a row`:'No back-to-back games'],
+  p.partner&&['Goal partner',p.partner.ps.length>3?`${p.partner.ps.length} different players, ${pl(p.partner.v,'goal')} with each`:`${and(p.partner.ps.map(nm))}, ${pl(p.partner.v,'goal')} together`],
+  p.mate&&p.mate.v>1&&p.mate.ps.length<4&&['Most often with',`${and(p.mate.ps.map(nm))}, on the same side ${p.mate.v} times`],
+  Object.keys(mon).length&&['Monthly awards',Object.entries(mon).map(([k,v])=>`${k} (${v.join(', ')})`).join(', ')]
+ ].filter(Boolean);
+ $('card').innerHTML=`<div><div class="who">${av(i,92)}<div><h3>${nm(i)}</h3><p>${P.filter(q=>q.rank===p.rank).length>1?'Joint ':''}${p.rank} of ${P.length} on points</p></div></div>
+ <div class="six">${[[p.gp,p.gp===1?'game':'games'],[p.pts,p.pts===1?'point':'points'],[Math.round(p.w/p.gp*100)+'%','won'],[p.g,p.g===1?'goal':'goals'],[p.a,p.a===1?'assist':'assists'],[`${p.w}-${p.d}-${p.l}`,'won-drawn-lost']].map(([n,t])=>`<div><b>${n}</b><span>${t}</span></div>`).join('')}</div></div>
+ <div><dl>${rows.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>
+ <p class="sub">Every game, January to December. Empty means not there.</p>
+ <div class="log" role="img" aria-label="${p.w} wins, ${p.d} draws, ${p.l} losses">${[...p.log].map((r,k)=>`<i class="${r==='-'?'':r}" title="${day(G[k].d)}">${r==='-'?'':r}</i>`).join('')}</div></div>`;
+ draw()}
+$('who').onchange=e=>{card(+e.target.value);try{history.replaceState(null,'','#'+slug(P[me].name))}catch{}};
+$('copy').onclick=async()=>{const b=$('copy');let u=location.href.split('#')[0]+'#'+slug(P[me].name);
+ try{await navigator.clipboard.writeText(u);b.textContent='Copied'}catch{b.textContent='Could not copy'}setTimeout(()=>b.textContent='Copy link',1800)};
+
+// Awards
+$('awl').textContent=`Worked out by the same rules as the club app, through ${day(S.through)}.`;
+const ppl=l=>`<div class="ppl">${l.map(i=>`<span>${av(i,44)}${nm(i)}</span>`).join('')}</div>`;
+const w=A.player[0];
+const next=k=>[...new Set(P.map(p=>p[k]))].sort((a,b)=>b-a)[1];
+$('awards').innerHTML=`<article class="big">${av(w.p,110)}<div><h3>Player of the Year</h3><p>Most points over the season: three for a win, one for a draw.</p><strong>${A.player.map(e=>nm(e.p)).join(' and ')}</strong><p>${w.v} points from ${P[w.p].gp} games: ${P[w.p].w} won, ${P[w.p].d} drawn, ${P[w.p].l} lost.</p></div></article>`+
+[['Golden Boot','Most goals scored. Own goals don\'t count.',A.boot,e=>`${e.v} goals, ${next('g')} for the next best`],
+['Playmaker','Most assists.',A.playmaker,e=>`${e.v} assists, ${next('a')} for the next best`],
+['Iron Man','Most games played.',A.iron,e=>`${e.v} of ${G.length} games`],
+['Highlander','Longest run of games without missing one. There can be only one.',A.highlander,e=>`${e.v} games in a row`],
+['Top Defender','Three points for every game played, minus every goal their side let in.',A.defender,e=>`Rating of ${e.v} over ${e.n} games`],
+['Sportsman','Most sportsmanship points, minus any fouls.',A.sportsman,e=>`${e.v} points`]
+].map(([t,d,l,f])=>`<article><div><h3>${t}</h3><p>${d}</p></div>${ppl(l.map(e=>e.p))}<strong>${f(l[0])}</strong></article>`).join('')+
+`<article class="half"><div><h3>Best Duo</h3><p>The pair who combined for the most goals, one scoring and the other assisting.</p></div>${A.duo.map(d=>ppl(d.ps)).join('')}<strong>${A.duo[0].v} goals together</strong></article>
+<article class="half"><div><h3>Best Trio${A.trio.length>1?', shared':''}</h3><p>Three teammates with the best points per game, from at least three games on the same side.</p></div>${A.trio.map(d=>ppl(d.ps)).join('')}<strong>${A.trio[0].v} points a game over ${A.trio[0].n} games</strong></article>`;
+
+$('pom').innerHTML=S.months.map((x,m)=>`<div><small>${M[m]}</small>${x.ps.length?`<div class="duo">${x.ps.map(i=>av(i,[64,46][x.ps.length-1]||34)).join('')}</div><strong>${and(x.ps.map(nm))}</strong><p>${x.v} points</p>`:`<span class="av" style="--s:64px">?</span><strong>Still open</strong>`}</div>`).join('');
+
+// Card as a picture. The review copy runs in a frame that blocks sharing and saving, so it only previews.
+const live=/(^|\.)awtyfootballclub\.com$|^localhost$|^127\.|\.ts\.net$/.test(location.hostname);let file=null;
+const pic=src=>new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=src});
+async function paint(i){const p=P[i],c=$('cv').getContext('2d'),F=(w,s)=>c.font=`${w} ${s}px Inter, sans-serif`;
+ const [crest,face]=await Promise.all([pic('crest.png'),p.pic?pic(`img/${i}.jpg`):null,document.fonts.load('800 60px Inter').catch(()=>0),document.fonts.load('500 30px Inter').catch(()=>0)]);
+ const T=(s,x,y,w,z,col,al='left')=>{F(w,z);c.fillStyle=col;c.textAlign=al;c.fillText(s,x,y)};
+ const fit=(s,w,z,max)=>{F(w,z);while(c.measureText(s).width>max&&z>20)F(w,--z);return z};
+ c.fillStyle='#051a10';c.fillRect(0,0,1080,1350);c.fillStyle='#015e3a';c.fillRect(0,0,1080,470);
+ c.strokeStyle='#ffffff30';c.lineWidth=4;c.beginPath();c.arc(540,470,210,Math.PI,0);c.stroke();
+ if(crest)c.drawImage(crest,900,44,117,165);
+ T('AFC 2026 season',64,100,700,38,'#fff');
+ c.save();c.beginPath();c.arc(174,318,110,0,7);c.closePath();c.fillStyle='#1a442e';c.fill();c.clip();
+ if(face)c.drawImage(face,64,208,220,220);else T(p.name.split(' ').map(w=>w[0]).join('').slice(0,2),174,346,700,80,'#fff','center');c.restore();
+ T(p.name,316,328,800,fit(p.name,800,92,700),'#fff');
+ T(`${P.filter(q=>q.rank===p.rank).length>1?'Joint ':''}${p.rank} of ${P.length} on points`,318,384,500,34,'#dcebe4');
+ [[p.gp,p.gp===1?'game':'games'],[p.pts,p.pts===1?'point':'points'],[Math.round(p.w/p.gp*100)+'%','won'],[p.g,p.g===1?'goal':'goals'],[p.a,p.a===1?'assist':'assists'],[p.run,p.run===1?'game in a row':'games in a row']].forEach(([n,t],k)=>{const x=64+k%3*330,y=600+(k/3|0)*165;T(n,x,y,800,92,'#F59E0B');T(t,x,y+44,500,32,'#c2dbd0')});
+ const won=Object.keys(titles).filter(k=>A[k].some(e=>(e.ps||[e.p]).includes(i))).map(k=>titles[k]),pm=p.monthly.filter(x=>x.a==='Player').map(x=>M[x.m].slice(0,3));
+ const g=p.top&&G[p.top.i],lines=[won.length&&won.join(', '),pm.length&&`Player of the Month: ${pm.join(', ')}`,g&&`Best game: ${[p.top.g&&pl(p.top.g,'goal'),p.top.a&&pl(p.top.a,'assist')].filter(Boolean).join(' and ')}, ${day(g.d)}`,p.partner&&p.partner.ps.length===1&&`Goal partner: ${P[p.partner.ps[0]].name}, ${pl(p.partner.v,'goal')} together`].filter(Boolean);
+ let y=890;lines.forEach((s,k)=>{const b=k===0&&won.length;F(b?700:500,34);const rows=[''];s.split(' ').forEach(w=>{const t=(rows.at(-1)+' '+w).trim();c.measureText(t).width>950?rows.push(w):rows[rows.length-1]=t});rows.forEach(r=>{T(r,64,y,b?700:500,34,b?'#F59E0B':'#fff');y+=46});y+=8});
+ const n=Math.ceil(p.log.length/2),sz=952/n;[...p.log].forEach((r,k)=>{const x=64+k%n*sz,yy=1160+(k/n|0)*sz;c.fillStyle={W:'#F59E0B',D:'#c2dbd0',L:'#2a6040'}[r]||'#0c2819';c.fillRect(x,yy,sz-5,sz-5);if(r!=='-')T(r,x+(sz-5)/2,yy+sz/2+5,700,20,r==='L'?'#fff':'#051a10','center')});
+ T('awtyfootballclub.com/season-2026',64,1310,500,30,'#8fb8a3');return y}
+$('share').onclick=async(e,i=me)=>{file=null;$('send').hidden=!live;$('send').disabled=true;$('dn').textContent=live?'':'Preview only. Sharing and saving work on the live site.';
+ await paint(i);$('dlg').showModal();if(!live)return;
+ $('cv').toBlob(b=>{file=new File([b],`afc-2026-${slug(P[i].name)}.png`,{type:'image/png'});let can=false;try{can=navigator.canShare&&navigator.canShare({files:[file]})}catch{}
+  $('send').textContent=can?'Share':'Save picture';$('send').dataset.can=can?1:'';$('send').disabled=false},'image/png')};
+$('send').onclick=async()=>{if(!file)return;if($('send').dataset.can){try{await navigator.share({files:[file]})}catch(e){if(e.name!=='AbortError')$('dn').textContent='Could not open sharing. Try again.'}return}
+ const a=document.createElement('a'),u=URL.createObjectURL(file);a.href=u;a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(u),5000)};
+$('shut').onclick=()=>$('dlg').close();
+
+// Points race
+let pin=null;
+function draw(){const el=$('race'),W=el.clientWidth;if(!W)return;const H=440,L=30,R=142,T=12,B=28,n=G.length;
+ const ids=[...new Set([0,1,2,3,4,5,6,7,me])],mx=Math.ceil(P[0].pts/20)*20,X=i=>L+i/(n-1)*(W-L-R),Y=v=>T+(1-v/mx)*(H-T-B);
+ let s='';for(let v=0;v<=mx;v+=20)s+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#1e4a30"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
+ let lastX=-99;M.forEach((m,k)=>{const i=G.findIndex(g=>mo(g.d)===k);if(i>=0&&X(i)-lastX>34){lastX=X(i);s+=`<text x="${X(i)}" y="${H-6}">${m.slice(0,3)}</text>`}});
+ const col=i=>i===me?'#fff':i===0?'var(--gold)':'#5f9c7e';
+ [...ids].sort((a,b)=>(a===me)-(b===me)||(a===0)-(b===0)).forEach(i=>{s+=`<polyline fill="none" stroke="${col(i)}" stroke-width="${i===me||i===0?3:2}" stroke-linejoin="round" points="${P[i].race.map((v,k)=>X(k)+','+Y(v)).join(' ')}"/>`});
+ if(me===0)s+=`<polyline fill="none" stroke="var(--gold)" stroke-width="3" points="${P[0].race.map((v,k)=>X(k)+','+Y(v)).join(' ')}"/>`;
+ let y=-99;const lab=ids.map(i=>({i,y:Y(P[i].pts)})).sort((a,b)=>a.y-b.y);lab.forEach(l=>{l.y=y=Math.max(l.y,y+17)});
+ let over=lab.at(-1).y-(H-B);for(let k=lab.length-1;k>=0&&over>0;k--){lab[k].y=Math.min(lab[k].y,(k===lab.length-1?H-B:lab[k+1].y-17))}
+ lab.forEach(l=>{s+=`<line x1="${W-R+2}" y1="${Y(P[l.i].pts)}" x2="${W-R+12}" y2="${l.y}" stroke="${col(l.i)}"/><text x="${W-R+16}" y="${l.y+4}" style="${l.i===me||l.i===0?'fill:#fff;font-weight:700':''}">${nm(l.i)} ${P[l.i].pts}</text>`});
+ if(pin!==null){s+=`<line x1="${X(pin)}" x2="${X(pin)}" y1="${T}" y2="${H-B}" stroke="#fff"/>`+ids.map(i=>`<circle cx="${X(pin)}" cy="${Y(P[i].race[pin])}" r="4" fill="${col(i)}" stroke="#0c2819" stroke-width="2"/>`).join('')}
+ el.innerHTML=s;
+ const k=pin??n-1,rank=P.map((p,i)=>i).sort((a,b)=>P[b].race[k]-P[a].race[k]).slice(0,4);if(!rank.includes(me))rank.push(me);
+ $('tip').innerHTML=`After ${day(G[k].d)}: `+rank.map(i=>`<b>${nm(i)}</b> ${P[i].race[k]}`).join(', ')}
+$('race').onpointermove=$('race').onpointerdown=e=>{const r=$('race').getBoundingClientRect();pin=Math.max(0,Math.min(G.length-1,Math.round((e.clientX-r.left-30)/(r.width-172)*(G.length-1))));draw()};
+$('race').onpointerleave=e=>{if(e.pointerType==='mouse'){pin=null;draw()}};
+$('tab').innerHTML=P.map((p,i)=>`<tr><td>${nm(i)}</td><td><b>${p.pts}</b></td><td>${p.gp}</td><td>${p.w}</td><td>${p.d}</td><td>${p.l}</td><td>${p.g}</td><td>${p.a}</td></tr>`).join('');
+
+// Podium: third, second, then first
+{const el=$('pod'),n=G.length-1;
+ const cup3=i=>cup(i,'cup.webp',9.8);
+ const first=i=>P[i].name.split(' ')[0],cup=(i,src,z)=>`<div class="cup" aria-hidden="true"><div class="boot"><img src="${src}" alt=""><span style="font-size:${Math.min(z,z*9/first(i).length)}cqw">${esc(first(i))}</span></div></div>`;
+ // Last game of the year only: whoever held third alone gets knocked off by whoever holds it alone now
+ const was=P.map((p,i)=>i).filter(i=>P.filter(q=>q.race[n-1]>P[i].race[n-1]).length===2),now=P.map((p,i)=>i).filter(i=>P[i].rank===3);
+ const swap=G[n].d==='2026-12-26'&&was.length===1&&now.length===1&&P[was[0]].rank>3;
+ const tie=G[n].d==='2026-12-26'&&was.length===1&&now.length===2&&now.includes(was[0])&&P[now.find(i=>i!==was[0])].gp>P[was[0]].gp,other=now.find(i=>i!==was[0]);
+ if(tie){$('note').hidden=false;$('note').textContent=`${P[other].name} drew level on ${P[other].pts} points, then slipped. ${P[was[0]].name} keeps third with fewer games played.`}
+ if(swap){$('note').hidden=false;$('note').textContent=`${P[now[0]].name} took third from ${P[was[0]].name} in the last game of the year.`}
+ el.innerHTML=[1,2,3].map(k=>{const l=P.map((p,i)=>i).filter(i=>P[i].rank===k),z=l.length>1?56:[104,84,76][k-1];
+  if(k===3&&swap){const one=(i,c,v)=>`<span class="${c}"${c==='old'?' aria-hidden="true"':''}>${av(i,z)}<strong>${nm(i)}</strong><p>${v} points</p></span>`;
+   return `<div class="st swap" style="--h:75px;--d:0s">${cup3(now[0])}<div class="on">${still?'':one(was[0],'old',P[was[0]].race[n-1])}${one(now[0],'new',P[now[0]].pts)}</div><b>3</b></div>`}
+  if(k===3&&tie){const h=was[0];
+   return `<div class="st tie" style="--h:75px;--d:0s">${cup3(h)}<div class="on"><span><span class="duel"><span class="hold">${av(h,76)}</span>${still?'':`<span class="slip" aria-hidden="true">${av(other,76)}</span>`}</span><strong>${nm(h)}</strong></span></div><div class="pts">${still?'':`<p class="was" aria-hidden="true">${P[h].race[n-1]} points</p>`}<p class="is">${P[h].pts} points</p></div><b>3</b></div>`}
+  return l.length?`<div class="st" style="--h:${[170,115,75][k-1]}px;--d:${[1.9,.9,0][k-1]}s">${k===1?cup(l[0],'boot.webp',9.6):k===2&&l.length===1?cup(l[0],'ball.webp',11):k===3&&l.length===1?cup3(l[0]):''}<div class="on">${l.map(i=>`<span>${av(i,z)}<strong>${nm(i)}</strong></span>`).join('')}</div><p>${P[l[0]].pts} points</p><b>${k}</b></div>`:'<div class="st"></div>'}).join('');
+ if(!still){const R=(a,b)=>a+Math.random()*(b-a);
+  el.insertAdjacentHTML('beforeend',Array.from({length:48},(_,k)=>`<i style="left:${R(0,98)}%;background:${['var(--gold)','#fff','#5f9c7e'][k%3]};--d:${R(2.6,3.9)}s;--t:${R(1.8,3)}s;--x:${R(-50,50)}px;--r:${R(200,900)}deg"></i>`).join(''));
+  const go=()=>{el.classList.remove('wait','go');void el.offsetWidth;el.classList.add('go')};
+  el.classList.add('wait');$('again').hidden=false;$('again').onclick=go;
+  const io=new IntersectionObserver(e=>{if(e.some(x=>x.isIntersecting)){io.disconnect();go()}},{threshold:.5});io.observe(el)}}
+
+// Key games
+let cur,at,timer;
+$('list').innerHTML=S.key.map((k,i)=>`<button data-k="${i}"><span>${esc(k.title)}<small>${day(G[k.i].d)}</small></span><b>${score(G[k.i])}</b></button>`).join('');
+const stop=()=>{clearInterval(timer);timer=null;$('play').textContent='Play it back'};
+function step(n){const g=G[S.key[cur].i];at=Math.max(0,Math.min(g.goals.length,n));let c=0,w=0;g.goals.slice(0,at).forEach(x=>{x.t==='c'?c+=x.v:w+=x.v});
+ $('rs').textContent=`${c}–${w}`;document.querySelectorAll('#goals li[data-n]').forEach(l=>{const n=+l.dataset.n;l.classList.toggle('off',n>at);l.classList.toggle('now',n===at)})}
+function game(k){stop();cur=k;const K=S.key[k],g=G[K.i];
+ document.querySelectorAll('#list button').forEach((b,i)=>b.setAttribute('aria-pressed',i===k));
+ $('rt').textContent=`${K.title}, ${day(g.d)}`;$('rx').textContent=K.text;let c=0,w=0,h=false;
+ $('goals').innerHTML=g.goals.map((x,i)=>{x.t==='c'?c+=x.v:w+=x.v;let o='';if(x.h2&&!h){h=true;o='<li class="ht">Half time</li>'}
+  const who=x.s===null?'Guest':nm(x.s),n=[x.og&&'own goal',x.gg&&'golden goal'+(x.v>1?`, worth ${x.v}`:''),x.a!==null&&!x.og&&'from '+(x.a<0?'a guest':nm(x.a))].filter(Boolean).join(', ');
+  return o+`<li data-n="${i+1}"><i style="background:${x.t==='c'?'var(--gold)':'#fff'}"></i><span>${who} <small>${n}</small></span><b>${c}–${w}</b></li>`}).join('');
+ step(g.goals.length)}
+$('list').onclick=e=>{const b=e.target.closest('button');if(b)game(+b.dataset.k)};
+$('prev').onclick=()=>{stop();step(at-1)};$('next').onclick=()=>{stop();step(at+1)};
+$('play').onclick=()=>{if(timer)return stop();step(0);$('play').textContent='Stop';timer=setInterval(()=>{step(at+1);if(at>=G[S.key[cur].i].goals.length)stop()},900)};
+game(0);
+
+// Banter
+$('ban').innerHTML=[['Lack of Stamina','Left early in the biggest share of their games, from at least five played. Injury, family and work are excused.',ppl(A.stamina.map(e=>e.p)),`${A.stamina[0].v} of ${A.stamina[0].n} games`],
+['Fashionably Late','Turned up more than eight minutes after kick-off in the biggest share of their games. Tracked since September, five games minimum.',ppl(A.late.map(e=>e.p)),`${A.late[0].v} of ${A.late[0].n} games`],
+['Wrong Net','Everyone who scored an own goal this year.',ppl(A.own.map(e=>e.p)),A.own.map(e=>`${nm(e.p)} ${e.v}`).join(', ')]].map(([t,d,p,x])=>`<article><div><h3>${t}</h3><p>${d}</p></div>${p}<strong>${x}</strong></article>`).join('');
+
+const route=()=>{const h=location.hash.slice(1),i=P.findIndex(p=>slug(p.name)===h);card(i<0?me:i);if(i>=0)$('you').scrollIntoView()};
+addEventListener('hashchange',route);
+const ro=new ResizeObserver(draw);ro.observe($('race'));
+route();
+}
+</script>
+</body>
+</html>
