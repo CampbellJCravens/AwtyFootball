@@ -205,6 +205,19 @@ export default function Stats({ players, games, onPlayerClick, currentPlayerId }
           )}
         </div>
 
+        <a
+          href="/season-2026/"
+          target="_blank"
+          rel="noopener"
+          className="mb-3 flex items-center justify-between gap-2 px-3 py-2.5 bg-surface-raised border border-gold/60 rounded-lg hover:bg-surface-active active:bg-surface-active transition-colors"
+        >
+          <span>
+            <span className="block text-sm font-bold text-gold">2026 season review</span>
+            <span className="block text-[11px] text-text-tertiary">Final standings, awards and the key games</span>
+          </span>
+          <span className="text-gold text-lg" aria-hidden="true">›</span>
+        </a>
+
         {/* View toggle */}
         <div className="flex gap-1 mb-4 bg-surface-hover/50 rounded-lg p-1">
           {views.map(v => (
